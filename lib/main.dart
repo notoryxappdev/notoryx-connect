@@ -39,6 +39,8 @@ import 'mesh_health_page.dart';
 import 'mesh_tools_page.dart';
 import 'node_detail_page.dart';
 import 'checklists_page.dart';
+import 'automations_page.dart';
+import 'services/bastion_automations.dart';
 import 'services/bastion_checklists.dart';
 import 'day_replay_page.dart';
 import 'node_journal_page.dart';
@@ -228,6 +230,10 @@ class _BastionShellState extends State<BastionShell> {
   void initState() {
     super.initState();
     unawaited(_realRadio.prepareAlerts());
+    // Automations act on the real radio only, never the demo.
+    final automations = BastionAutomations.instance = AutomationEngine(hooks: coordinatorAutomationHooks(_realRadio));
+    unawaited(automations.load());
+    automations.attach(CoordinatorAutomationSource(_realRadio));
     unawaited(SentinelService.instance.start());
     // The real radio only: demo nodes must never reach ATAK.
     BastionTakBridge.instance.attach(() => _realRadio.nodes);
@@ -265,6 +271,8 @@ class _BastionShellState extends State<BastionShell> {
   @override
   void dispose() {
     ble.dispose();
+    BastionAutomations.instance?.dispose();
+    BastionAutomations.instance = null;
     _homeWidget?.dispose();
     BastionTakBridge.instance.detach();
     BastionTimeline.instance.detach();
