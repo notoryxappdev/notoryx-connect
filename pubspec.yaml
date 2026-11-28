@@ -1,7 +1,7 @@
 name: bastion
 description: Independent field-mesh companion compatible with Meshtastic® firmware.
 publish_to: none
-version: 1.0.0+62
+version: 1.0.0+63
 
 environment:
   sdk: '>=3.12.0 <4.0.0'
