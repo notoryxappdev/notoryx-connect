@@ -78,7 +78,7 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
           final store = widget.store;
           final active = store.activeRuns;
           final done = store.finishedRuns;
-          return ListView(padding: NxSpace.page.copyWith(bottom: 96), children: [
+          return ListView(padding: NxSpace.page.copyWith(bottom: 96).safeBottom(context), children: [
             NxPageHeader(title: l.clTitle, subtitle: l.clSubtitle),
             if (store.storageProblem)
               NxBanner(icon: Icons.warning_amber, tone: NxTone.warning, message: l.clStorageProblem),
@@ -206,7 +206,7 @@ class _ChecklistEditPageState extends State<ChecklistEditPage> {
             IconButton(tooltip: l.clDelete, icon: const Icon(Icons.delete_outline), onPressed: _delete),
         ],
       ),
-      body: ListView(padding: NxSpace.page, children: [
+      body: ListView(padding: NxSpace.page.safeBottom(context), children: [
         TextField(
           controller: _title,
           textCapitalization: TextCapitalization.sentences,
@@ -326,7 +326,7 @@ class _ChecklistRunPageState extends State<ChecklistRunPage> {
         final type = Theme.of(context).textTheme;
         return Scaffold(
           appBar: AppBar(title: Text(run.title)),
-          body: ListView(padding: NxSpace.page, children: [
+          body: ListView(padding: NxSpace.page.safeBottom(context), children: [
             Text(l.clStarted(_when(context, run.startedAt)), style: type.bodyMedium),
             if (run.finished) Text(l.clFinishedAt(_when(context, run.finishedAt!)), style: type.bodyMedium),
             const SizedBox(height: NxSpace.xs),

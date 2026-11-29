@@ -18,6 +18,7 @@ import '../l10n/generated/app_localizations.dart';
 import 'sarneg.dart';
 import 'secret_clipboard.dart';
 import 'secure_screen.dart';
+import '../theme/notoryx_tokens.dart';
 
 AppLocalizations _t(BuildContext context) => AppLocalizations.of(context);
 
@@ -332,7 +333,7 @@ class _Body extends StatelessWidget {
     final k = store.keys;
     final today = store.clock();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32).safeBottom(context),
       children: [
         Text(t.sarneg_intro),
         const SizedBox(height: 8),
@@ -813,7 +814,7 @@ class _SarnegImportScreenState extends State<SarnegImportScreen> {
       child: Scaffold(
         appBar: AppBar(title: Text(t.sarneg_importTitle)),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16).safeBottom(context),
           children: [
             if (_scanning)
               SizedBox(

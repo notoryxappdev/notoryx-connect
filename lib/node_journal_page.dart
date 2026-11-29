@@ -95,7 +95,7 @@ class _NodeJournalPageState extends State<NodeJournalPage> {
               (entry: e, labels: NodeBehaviourClassifier.classify(e, now)),
           ];
           final shown = [for (final r in all) if (_matches(r.entry, r.labels)) r];
-          return ListView(padding: NxSpace.page, children: [
+          return ListView(padding: NxSpace.page.safeBottom(context), children: [
             NxPageHeader(title: l.njTitle, subtitle: l.njSubtitle),
             if (widget.journal.storageProblem)
               Padding(
@@ -215,7 +215,7 @@ class _JournalEntryPageState extends State<JournalEntryPage> {
         ];
         return Scaffold(
           appBar: AppBar(title: Text(e.displayName)),
-          body: ListView(padding: NxSpace.page, children: [
+          body: ListView(padding: NxSpace.page.safeBottom(context), children: [
             Row(children: [
               NodeMark(num: e.num, size: 72),
               const SizedBox(width: NxSpace.md),

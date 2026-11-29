@@ -10,6 +10,7 @@ import 'services/bastion_trace_card.dart';
 import 'services/meshtastic_traceroute.dart';
 import 'trace_card_page.dart';
 import 'traceroute_map.dart';
+import 'theme/notoryx_tokens.dart';
 
 /// Picks a mesh node and shows the route to it and back with per-hop SNR.
 class TraceroutePage extends StatefulWidget {
@@ -102,7 +103,7 @@ class _TraceroutePageState extends State<TraceroutePage> {
               ..sort((a, b) => a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()));
             final target = _target;
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16).safeBottom(context),
               children: [
                 DropdownButtonFormField<int>(
                   initialValue: _target,

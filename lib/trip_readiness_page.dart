@@ -93,7 +93,7 @@ class _TripReadinessPageState extends State<TripReadinessPage> {
                 ReadinessStatus.blocked => (NxTone.danger, AppLocalizations.of(context).rpNotReady),
                 ReadinessStatus.unknown => (NxTone.neutral, AppLocalizations.of(context).rpNeedRadio),
               };
-              return ListView(padding: NxSpace.page, children: [
+              return ListView(padding: NxSpace.page.safeBottom(context), children: [
                 NxBanner(tone: tone, title: title, message: AppLocalizations.of(context).rpNotReceived),
                 for (final item in items) _ItemCard(item: item),
                 if (facts.contacts.isNotEmpty && widget.radio.isReady) ...[

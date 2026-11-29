@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'services/meshtastic_nodedb_import.dart';
 import 'services/meshtastic_radio_coordinator.dart';
+import 'theme/notoryx_tokens.dart';
 
 MeshtasticNodeDbExport _parse(String text) => MeshtasticNodeDbExport.parse(text);
 
@@ -127,7 +128,7 @@ class _NodeDbImportPageState extends State<NodeDbImportPage> {
       child: Scaffold(
         appBar: AppBar(title: Text(l.ndbTitle)),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16).safeBottom(context),
           children: [
             Text(l.ndbIntro),
             const SizedBox(height: 8),

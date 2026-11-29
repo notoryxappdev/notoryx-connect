@@ -8,6 +8,7 @@ import 'services/bastion_radio_policy.dart';
 import 'services/bastion_units.dart';
 import 'services/bastion_geo.dart';
 import 'services/meshtastic_radio_coordinator.dart';
+import 'theme/notoryx_tokens.dart';
 
 /// Range Test log and Store & Forward history requests.
 /// On firmware 2.8+, Range Test was removed; only Store & Forward is shown.
@@ -106,7 +107,7 @@ class _RangeTestTab extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final entries = radio.rangeTest.reversed.toList();
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16).safeBottom(context),
       children: [
         Text(
           l.mtRangeHelp,
@@ -162,7 +163,7 @@ class _StoreForwardTabState extends State<_StoreForwardTab> {
     final radio = widget.radio;
     final routers = radio.storeForwardRouters;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16).safeBottom(context),
       children: [
         Text(
           l.mtStoreForwardHelp,

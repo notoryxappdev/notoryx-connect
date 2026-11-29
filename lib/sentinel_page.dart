@@ -6,6 +6,7 @@ import 'l10n/generated/app_localizations.dart';
 import 'services/bastion_chat_message.dart';
 import 'services/bastion_sentinel.dart';
 import 'theme/notoryx_theme.dart';
+import 'theme/notoryx_tokens.dart';
 
 String sentinelReasonLabel(AppLocalizations l, SentinelReason r) => switch (r) {
   SentinelReason.spam => l.sntReasonSpam,
@@ -273,7 +274,7 @@ class SentinelPage extends StatelessWidget {
           final ownBan = self == null ? null : sentinel.banFor(self);
           final synced = sentinel.syncedAt;
           final status = NxStatusColors.of(context);
-          return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+          return ListView(padding: const EdgeInsets.only(bottom: 24).safeBottom(context), children: [
             Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 8), child: Text(l.sntIntro)),
             SwitchListTile(
               key: const ValueKey('sentinel-enabled'),

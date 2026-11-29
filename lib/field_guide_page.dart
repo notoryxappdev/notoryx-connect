@@ -21,7 +21,7 @@ class FieldGuidePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.gdTitle)),
       body: ListView(
-        padding: NxSpace.page,
+        padding: NxSpace.page.safeBottom(context),
         children: [
           for (final (icon, title, tips) in sections) ...[
             NxSectionLabel(title),

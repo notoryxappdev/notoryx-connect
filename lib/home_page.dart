@@ -47,7 +47,7 @@ class HomePage extends StatelessWidget {
       final trip = radio.trip;
       final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant);
-      return ListView(padding: NxSpace.page, children: [
+      return ListView(padding: NxSpace.page.safeBottom(context), children: [
         if (trip.sos.active) ...[_SosBanner(trip: trip), const SizedBox(height: NxSpace.sm)],
         _ConsoleCard(radio: radio, onConnect: onConnect, onTryDemo: onTryDemo),
         if (radio.isReady)

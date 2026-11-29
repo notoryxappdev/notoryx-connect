@@ -200,7 +200,7 @@ class _TrailRoutingPageState extends State<TrailRoutingPage> {
           final areas = widget.store.areas;
           final hits = searchPlaces(_places, _search.text, limit: 20);
           final route = _route;
-          return ListView(padding: NxSpace.page, children: [
+          return ListView(padding: NxSpace.page.safeBottom(context), children: [
             Text(l.trlIntro),
             if (_message case final m?) ...[
               const SizedBox(height: NxSpace.sm),

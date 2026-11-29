@@ -63,7 +63,7 @@ class TrackLogPage extends StatelessWidget {
           final running = log.recording;
           final finished = [for (final t in log.tracks) if (!t.isRecording) t];
           return ListView(
-            padding: NxSpace.page,
+            padding: NxSpace.page.safeBottom(context),
             children: [
               Text(l.tlgSources, style: Theme.of(context).textTheme.bodyMedium),
               const SizedBox(height: NxSpace.md),
