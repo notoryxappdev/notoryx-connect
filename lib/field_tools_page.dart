@@ -89,7 +89,7 @@ class _FieldToolsPageState extends State<FieldToolsPage> {
         final drives = BastionDriveLog.instance;
         final guard = BastionBotGuard.instance;
         final channels = widget.radio.channelMetadata.where((c) => c.role != 0).toList();
-        return ListView(padding: const EdgeInsets.all(16), children: [
+        return ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
           if (status != null) Semantics(liveRegion: true, child: Padding(padding: const EdgeInsets.all(8), child: Text(status!))),
           if (log.error != null) ListTile(leading: const Icon(Icons.error_outline), title: Text(log.error!)),
           Card(key: const ValueKey('incident-log'), child: ExpansionTile(initiallyExpanded: true,

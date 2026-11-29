@@ -126,7 +126,7 @@ class _TripPageState extends State<TripPage> {
       builder: (context, _) {
         final plan = _trip.plan;
         final channels = widget.radio.channelMetadata.where((c) => c.role != 0).toList();
-        return ListView(padding: const EdgeInsets.all(16), children: [
+        return ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
           TextField(
             controller: _name,
             decoration: InputDecoration(labelText: l.trName),

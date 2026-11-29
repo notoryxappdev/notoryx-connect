@@ -93,7 +93,7 @@ class _ChannelSharePageState extends State<ChannelSharePage> {
           builder: (context, snapshot) {
             final l = AppLocalizations.of(context);
             if (snapshot.hasError) {
-              return ListView(padding: const EdgeInsets.all(16), children: [
+              return ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
                 Text(l.csReadFailed('${snapshot.error}')),
                 Align(
                   alignment: Alignment.centerLeft,
@@ -392,7 +392,7 @@ class _TeamSharePageState extends State<TeamSharePage> {
         future: _channels,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return ListView(padding: const EdgeInsets.all(16), children: [
+            return ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
               Text(l.csReadFailed('${snapshot.error}')),
               Align(
                 alignment: Alignment.centerLeft,

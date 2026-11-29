@@ -195,7 +195,7 @@ class _ModulesPage extends StatelessWidget {
                   empty: ModuleConfig.new,
                 ),
               );
-          return ListView(padding: const EdgeInsets.all(16), children: [
+          return ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
             Card(child: Column(children: [
               for (final type in types)
                 if (!missing.contains(type)) entry(type),
