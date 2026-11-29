@@ -13,6 +13,7 @@ import 'services/bastion_nfc.dart';
 import 'services/bastion_team_setup.dart';
 import 'services/meshtastic_channel_url.dart';
 import 'services/meshtastic_radio_coordinator.dart';
+import 'theme/notoryx_tokens.dart';
 
 /// Shows the radio's channels as a Meshtastic QR code and link.
 class ChannelSharePage extends StatefulWidget {
@@ -108,7 +109,7 @@ class _ChannelSharePageState extends State<ChannelSharePage> {
             if (set == null) return const Center(child: CircularProgressIndicator());
             final link = MeshtasticChannelUrl.encode(set);
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16).safeBottom(context),
               children: [
                 Center(
                   child: Container(
@@ -285,7 +286,7 @@ class _ChannelImportPageState extends State<ChannelImportPage> {
     return Scaffold(
       appBar: AppBar(title: Text(l.csImportTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16).safeBottom(context),
         children: [
           // The scanner plugin has no Windows version; paste the link instead.
           if (!Platform.isWindows)
@@ -414,7 +415,7 @@ class _TeamSharePageState extends State<TeamSharePage> {
           );
           final code = team.encode();
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16).safeBottom(context),
             children: [
               Text(l.teamIntro),
               const SizedBox(height: 16),

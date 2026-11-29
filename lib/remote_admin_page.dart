@@ -227,7 +227,7 @@ class _RemoteAdminPageState extends State<RemoteAdminPage> {
       },
       child: Scaffold(
         appBar: AppBar(title: Text(l.raTitle)),
-        body: ListView(padding: NxSpace.page, children: [
+        body: ListView(padding: NxSpace.page.safeBottom(context), children: [
           NxPageHeader(
             title: _nodeName,
             subtitle: l.raIntro,

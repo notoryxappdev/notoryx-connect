@@ -53,7 +53,7 @@ class MeshHealthPage extends StatelessWidget {
                       if (m == TelemetryMetric.channelUtilization || m == TelemetryMetric.airUtilTx) m,
                   ];
             final others = h.activeNodes + h.quietNodes;
-            return ListView(padding: NxSpace.page, children: [
+            return ListView(padding: NxSpace.page.safeBottom(context), children: [
               if (!radio.isReady)
                 NxBanner(message: l.mhConnect),
               if (h.advice case final advice?)

@@ -166,7 +166,7 @@ class _AntennaHuntPageState extends State<AntennaHuntPage> {
         child: NxEmptyState(icon: Icons.settings_input_antenna, title: l.ahPick, detail: l.ahNoneDirect),
       );
     }
-    return ListView(padding: NxSpace.page, children: [
+    return ListView(padding: NxSpace.page.safeBottom(context), children: [
       Text(l.ahToolSub),
       NxSectionLabel(l.ahPick),
       for (final n in direct)
@@ -189,7 +189,7 @@ class _AntennaHuntPageState extends State<AntennaHuntPage> {
     final type = Theme.of(context).textTheme;
     final snr = _snr;
     final heard = _heard;
-    return ListView(padding: NxSpace.page, children: [
+    return ListView(padding: NxSpace.page.safeBottom(context), children: [
       Row(children: [
         Expanded(child: Text(target.displayName, style: type.titleLarge)),
         TextButton(

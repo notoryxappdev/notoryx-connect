@@ -97,7 +97,7 @@ class AutomationsPage extends StatelessWidget {
         builder: (context, _) {
           final settings = engine.settings;
           return ListView(
-            padding: NxSpace.page.copyWith(bottom: 96),
+            padding: NxSpace.page.copyWith(bottom: 96).safeBottom(context),
             children: [
               NxPageHeader(title: l.auTitle, subtitle: l.auSubtitle),
               if (engine.storageProblem)
@@ -294,7 +294,7 @@ class _AutomationEditorPageState extends State<AutomationEditorPage> {
         ],
       ),
       body: ListView(
-        padding: NxSpace.page,
+        padding: NxSpace.page.safeBottom(context),
         children: [
           TextField(
             key: const ValueKey('automation-name'),

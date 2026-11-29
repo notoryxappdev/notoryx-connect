@@ -22,6 +22,7 @@ import 'theme/nx_components.dart';
 import 'remote_admin_page.dart';
 import 'traceroute_page.dart';
 import 'sentinel_page.dart';
+import 'theme/notoryx_tokens.dart';
 
 /// Everything known about one mesh node, with actions to reach it.
 class NodeDetailPage extends StatefulWidget {
@@ -218,7 +219,7 @@ class _NodeDetailPageState extends State<NodeDetailPage> {
           ],
         ),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16).safeBottom(context),
           children: [
             Card(
               child: Padding(

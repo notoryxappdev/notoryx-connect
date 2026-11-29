@@ -97,7 +97,7 @@ class _BackdropPageState extends State<BackdropPage> {
           final twoColors = style.kind == BackdropKind.linear || style.kind == BackdropKind.mesh;
           final usesColors = twoColors || style.kind == BackdropKind.solid;
           return ListView(
-            padding: NxSpace.page,
+            padding: NxSpace.page.safeBottom(context),
             children: [
               // The real backdrop with a card on it.
               ClipRRect(

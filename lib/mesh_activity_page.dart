@@ -62,7 +62,7 @@ class _Stats extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final s = watch.stats();
     String snr(double v) => '${v.toStringAsFixed(1)} dB';
-    return ListView(padding: NxSpace.page, children: [
+    return ListView(padding: NxSpace.page.safeBottom(context), children: [
       Text(l.maRealOnly, style: Theme.of(context).textTheme.bodySmall),
       NxSectionLabel(l.maLastHour),
       if (s.packets == 0)
@@ -124,7 +124,7 @@ class _Changes extends StatelessWidget {
     if (changes.isEmpty) {
       return Center(child: Padding(padding: NxSpace.page, child: Text(l.maNoChanges, textAlign: TextAlign.center)));
     }
-    return ListView(padding: NxSpace.page, children: [
+    return ListView(padding: NxSpace.page.safeBottom(context), children: [
       for (final c in changes)
         ListTile(
           key: ValueKey('change-${c.kind.name}-${c.num}-${c.time.millisecondsSinceEpoch}'),

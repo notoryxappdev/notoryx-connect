@@ -36,7 +36,7 @@ class _ToolsPageState extends State<_ToolsPage> {
       final readings = radio.deviceTelemetry.entries.toList()
         ..sort((a, b) => a.key.compareTo(b.key));
       return ListView(
-    padding: NxSpace.page,
+    padding: NxSpace.page.safeBottom(context),
     children: [
       NxPageHeader(title: l.toolsTitle,
         subtitle: l.toolsSubtitle),

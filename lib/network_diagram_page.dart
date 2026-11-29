@@ -6,6 +6,7 @@ import 'l10n/generated/app_localizations.dart';
 import 'node_detail_page.dart';
 import 'services/bastion_topology.dart';
 import 'services/meshtastic_radio_coordinator.dart';
+import 'theme/notoryx_tokens.dart';
 
 /// Where each dot goes.
 class TopologyLayout {
@@ -179,7 +180,7 @@ class NetworkDiagramPage extends StatelessWidget {
             );
           }
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16).safeBottom(context),
             children: [
               LayoutBuilder(builder: (context, box) {
                 final size = Size(box.maxWidth, box.maxWidth.clamp(220.0, 560.0));
