@@ -128,7 +128,7 @@ The app has five tabs: **Home**, **Chats**, **Nodes**, **Map** and **More**. **M
 - Low-power field mode and a background connection service on Android.
 
 ### Privacy, backups and look
-- No account, no analytics, no ads and no NOTORYX servers. **More → Settings → Privacy & data** lists what's stored and sent ("What leaves this phone"), and can delete chat history or all phone data.
+- No account, no analytics and no ads. Nothing goes to a NOTORYX server unless you turn on Community moderation or Network stats. **More → Settings → Privacy & data** lists what's stored and sent ("What leaves this phone"), and can delete chat history or all phone data.
 - Optional **app lock**, and an **encrypted phone data backup** of chats, NodeVault, waypoints, field records and settings.
 - Five themes: **BLACKOUT** (the default: matte black, charcoal, steel and frost, with color kept only for status like good signal, warnings and SOS), Blaze, Bare Beauty (light), Okabe-Ito (color-blind safe) and Night Ops (dim reds for low light). An optional second theme for when the phone is in dark mode, and a custom background. Glass cards, Inter type, and side tabs on tablets.
 - In English, Spanish, French and German (follows the phone language; translations are unreviewed). Layouts hold up with large text and screen readers ([accessibility audit](docs/ACCESSIBILITY_AUDIT.md)).

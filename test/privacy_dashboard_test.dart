@@ -16,7 +16,7 @@ void main() {
   });
 
   test('lists every route, with switchable items marked', () {
-    final items = privacyItems(shareLocation: true, mqttProxy: false, linkPreviews: false, moderation: true, tak: false);
+    final items = privacyItems(shareLocation: true, mqttProxy: false, linkPreviews: false, moderation: true, networkStats: false, tak: false);
     expect(items.where((i) => i.state == PrivacyState.on).map((i) => i.thing),
         [PrivacyThing.moderation, PrivacyThing.location]);
     expect(items.map((i) => i.route).toSet(), PrivacyRoute.values.toSet());
@@ -28,7 +28,7 @@ void main() {
 
   test('the SMS relay shows only in builds that have it', () {
     final items = privacyItems(
-        shareLocation: false, mqttProxy: false, linkPreviews: false, moderation: false, tak: false, sms: true);
+        shareLocation: false, mqttProxy: false, linkPreviews: false, moderation: false, networkStats: false, tak: false, sms: true);
     expect(items.last.thing, PrivacyThing.sms);
     expect(items.last.state, PrivacyState.on);
   });

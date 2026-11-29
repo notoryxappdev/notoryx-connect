@@ -2184,6 +2184,36 @@ abstract class AppLocalizations {
   /// **'Off: the widget shows only how many messages are unread. On: it also shows the sender and text, which anyone holding the phone can see.'**
   String get setWidgetSub;
 
+  /// No description provided for @setWidgetTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Track a node'**
+  String get setWidgetTrack;
+
+  /// No description provided for @setWidgetTrackSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Show one node\'s status at a glance on the widget.'**
+  String get setWidgetTrackSub;
+
+  /// No description provided for @setWidgetTrackNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No node selected'**
+  String get setWidgetTrackNone;
+
+  /// No description provided for @setWidgetTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track a node on the widget'**
+  String get setWidgetTrackTitle;
+
+  /// No description provided for @setWidgetTrackClear.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracking'**
+  String get setWidgetTrackClear;
+
   /// No description provided for @setDemoSub.
   ///
   /// In en, this message translates to:
@@ -5621,6 +5651,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Downloads the list of flagged senders. A report is sent only when you file one.'**
   String get pdModerationSub;
+
+  /// No description provided for @pdNetworkStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Network stats'**
+  String get pdNetworkStats;
+
+  /// No description provided for @pdNetworkStatsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Every few minutes, sends meshmayhem.org a count of the packets your radio heard, the best signal, the most hops and a short scrambled ID for each node heard. Never messages, names or locations. The site sees your IP address.'**
+  String get pdNetworkStatsSub;
 
   /// No description provided for @pdWebhooks.
   ///
@@ -12738,6 +12780,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The bounds of an area to OpenStreetMap’s Overpass service, only when you download trails; it sees your IP address'**
   String get pvSent10;
+
+  /// No description provided for @pvSent11.
+  ///
+  /// In en, this message translates to:
+  /// **'A count of packets heard, the best signal, the most hops and short scrambled node IDs to sentinel.meshmayhem.org every few minutes, only if you turn on Network stats; it sees your IP address'**
+  String get pvSent11;
 
   /// No description provided for @homeFieldTools.
   ///

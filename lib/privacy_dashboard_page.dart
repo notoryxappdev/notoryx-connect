@@ -30,6 +30,8 @@ class _PrivacyDashboardPageState extends State<PrivacyDashboardPage> {
         await BastionPreferences.instance.update(proxyMqtt: on);
       case PrivacyThing.moderation:
         await SentinelService.instance.setEnabled(on);
+      case PrivacyThing.networkStats:
+        await BastionPreferences.instance.update(shareStats: on);
       case PrivacyThing.location:
         await widget.radio.setSharePhoneLocation(on);
       case PrivacyThing.sms:
@@ -49,6 +51,7 @@ class _PrivacyDashboardPageState extends State<PrivacyDashboardPage> {
       mqttProxy: prefs.mqttProxy,
       linkPreviews: prefs.linkPreviews,
       moderation: SentinelService.instance.enabled,
+      networkStats: prefs.shareNetworkStats,
       tak: BastionTakBridge.instance.enabled,
       sms: BastionSmsRelay.available ? BastionSmsRelay.instance.enabled : null,
     );
@@ -61,6 +64,7 @@ class _PrivacyDashboardPageState extends State<PrivacyDashboardPage> {
           PrivacyThing.linkPreviews => l.lnkPrevTitle,
           PrivacyThing.mqttProxy => l.pdMqtt,
           PrivacyThing.moderation => l.pdModeration,
+          PrivacyThing.networkStats => l.pdNetworkStats,
           PrivacyThing.webhooks => l.pdWebhooks,
           PrivacyThing.location => l.pdLocation,
           PrivacyThing.tak => l.pdTak,
@@ -74,6 +78,7 @@ class _PrivacyDashboardPageState extends State<PrivacyDashboardPage> {
           PrivacyThing.linkPreviews => l.pdLinkPreviewsSub,
           PrivacyThing.mqttProxy => l.pdMqttSub,
           PrivacyThing.moderation => l.pdModerationSub,
+          PrivacyThing.networkStats => l.pdNetworkStatsSub,
           PrivacyThing.webhooks => l.pdWebhooksSub,
           PrivacyThing.location => l.pdLocationSub,
           PrivacyThing.tak => l.pdTakSub,

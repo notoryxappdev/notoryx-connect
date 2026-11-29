@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1292,6 +1291,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get setWidgetSub =>
       'Désactivé : le widget n\'affiche que le nombre de messages non lus. Activé : il affiche aussi l\'expéditeur et le texte, visibles par quiconque tient le téléphone.';
+
+  @override
+  String get setWidgetTrack => 'Suivre un nœud';
+
+  @override
+  String get setWidgetTrackSub =>
+      'Afficher l\'état d\'un nœud en un coup d\'œil sur le widget.';
+
+  @override
+  String get setWidgetTrackNone => 'Aucun nœud sélectionné';
+
+  @override
+  String get setWidgetTrackTitle => 'Suivre un nœud sur le widget';
+
+  @override
+  String get setWidgetTrackClear => 'Pas de suivi';
 
   @override
   String get setDemoSub =>
@@ -3415,6 +3430,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pdModerationSub =>
       'Télécharge la liste des expéditeurs signalés. Un signalement n’est envoyé que si vous en déposez un.';
+
+  @override
+  String get pdNetworkStats => 'Statistiques du réseau';
+
+  @override
+  String get pdNetworkStatsSub =>
+      'Toutes les quelques minutes, envoie à meshmayhem.org le nombre de paquets entendus par votre radio, le meilleur signal, le plus grand nombre de sauts et un identifiant court et brouillé pour chaque nœud entendu. Jamais de messages, de noms ni de positions. Le site voit votre adresse IP.';
 
   @override
   String get pdWebhooks => 'Adresses web des automatisations';
@@ -6361,7 +6383,8 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count autres appareils à proximité ne sont pas des radios Meshtastic, ils sont donc masqués.',
-      one: '1 autre appareil à proximité n\'est pas une radio Meshtastic, il est donc masqué.',
+      one:
+          '1 autre appareil à proximité n\'est pas une radio Meshtastic, il est donc masqué.',
     );
     return '$_temp0';
   }
@@ -7873,6 +7896,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pvSent10 =>
       'Les limites d’une zone au service Overpass d’OpenStreetMap, uniquement quand vous téléchargez des sentiers ; il voit votre adresse IP';
+
+  @override
+  String get pvSent11 =>
+      'Le nombre de paquets entendus, le meilleur signal, le plus grand nombre de sauts et des identifiants de nœud courts et brouillés à sentinel.meshmayhem.org toutes les quelques minutes, uniquement si vous activez Statistiques du réseau ; il voit votre adresse IP';
 
   @override
   String get homeFieldTools => 'Outils de terrain';

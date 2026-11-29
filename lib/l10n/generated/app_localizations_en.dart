@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1271,6 +1270,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get setWidgetSub =>
       'Off: the widget shows only how many messages are unread. On: it also shows the sender and text, which anyone holding the phone can see.';
+
+  @override
+  String get setWidgetTrack => 'Track a node';
+
+  @override
+  String get setWidgetTrackSub =>
+      'Show one node\'s status at a glance on the widget.';
+
+  @override
+  String get setWidgetTrackNone => 'No node selected';
+
+  @override
+  String get setWidgetTrackTitle => 'Track a node on the widget';
+
+  @override
+  String get setWidgetTrackClear => 'No tracking';
 
   @override
   String get setDemoSub =>
@@ -3371,6 +3386,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pdModerationSub =>
       'Downloads the list of flagged senders. A report is sent only when you file one.';
+
+  @override
+  String get pdNetworkStats => 'Network stats';
+
+  @override
+  String get pdNetworkStatsSub =>
+      'Every few minutes, sends meshmayhem.org a count of the packets your radio heard, the best signal, the most hops and a short scrambled ID for each node heard. Never messages, names or locations. The site sees your IP address.';
 
   @override
   String get pdWebhooks => 'Automation web addresses';
@@ -7785,6 +7807,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pvSent10 =>
       'The bounds of an area to OpenStreetMap’s Overpass service, only when you download trails; it sees your IP address';
+
+  @override
+  String get pvSent11 =>
+      'A count of packets heard, the best signal, the most hops and short scrambled node IDs to sentinel.meshmayhem.org every few minutes, only if you turn on Network stats; it sees your IP address';
 
   @override
   String get homeFieldTools => 'Field tools';

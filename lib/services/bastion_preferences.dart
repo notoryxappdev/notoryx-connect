@@ -54,6 +54,11 @@ class BastionPreferences extends ChangeNotifier {
   /// asks the linked site for the page.
   bool linkPreviews = false;
 
+  /// Send a small summary of what the radio hears for the live network
+  /// numbers on the site. Off unless switched on, since the site sees
+  /// the phone's IP address.
+  bool shareNetworkStats = false;
+
   /// Miles and feet, or kilometers and meters. Defaults from the phone's region.
   BastionUnits units = BastionUnits.metric;
   String? error;
@@ -88,6 +93,7 @@ class BastionPreferences extends ChangeNotifier {
       channelRetentionDays = await p.getInt('bastion.messages.channel_retention_days') ?? 0;
       readAloud = await p.getBool('bastion.messages.read_aloud') ?? false;
       linkPreviews = await p.getBool('bastion.messages.link_previews') ?? false;
+      shareNetworkStats = await p.getBool('bastion.privacy.share_network_stats') ?? false;
       final limit = await p.getInt('bastion.messages.history_limit');
       historyLimit = BastionHistoryLimit.choices.contains(limit) ? limit! : BastionHistoryLimit.standard;
       final unitName = await p.getString('bastion.units');
@@ -98,7 +104,7 @@ class BastionPreferences extends ChangeNotifier {
   }
 
   Future<void> update({bool? catchUp, bool? proxyMqtt, BastionHeardWithin? heard, bool? favorites, String? theme, String? darkTheme, bool? stats, bool? health, bool? saved,
-      int? retentionDays, bool? speak, BastionUnits? unitSystem, int? keepMessages, BastionStaleAfter? stale, bool? rings, bool? previews}) async {
+      int? retentionDays, bool? speak, BastionUnits? unitSystem, int? keepMessages, BastionStaleAfter? stale, bool? rings, bool? previews, bool? shareStats}) async {
     storeForwardCatchUp = catchUp ?? storeForwardCatchUp;
     mqttProxy = proxyMqtt ?? mqttProxy;
     heardWithin = heard ?? heardWithin;
@@ -113,6 +119,7 @@ class BastionPreferences extends ChangeNotifier {
     channelRetentionDays = retentionDays ?? channelRetentionDays;
     readAloud = speak ?? readAloud;
     linkPreviews = previews ?? linkPreviews;
+    shareNetworkStats = shareStats ?? shareNetworkStats;
     historyLimit = keepMessages ?? historyLimit;
     units = unitSystem ?? units;
     error = null;
@@ -136,6 +143,7 @@ class BastionPreferences extends ChangeNotifier {
       await p.setInt('bastion.messages.channel_retention_days', channelRetentionDays);
       await p.setBool('bastion.messages.read_aloud', readAloud);
       await p.setBool('bastion.messages.link_previews', linkPreviews);
+      await p.setBool('bastion.privacy.share_network_stats', shareNetworkStats);
       await p.setInt('bastion.messages.history_limit', historyLimit);
       await p.setString('bastion.units', units.name);
     } catch (_) { error = 'Changes apply now, but could not be saved.'; notifyListeners(); }

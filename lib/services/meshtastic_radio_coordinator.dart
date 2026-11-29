@@ -27,6 +27,7 @@ import 'bastion_background_service.dart';
 import 'bastion_channel_import.dart';
 import 'bastion_bluetooth_state.dart';
 import 'bastion_message_alerts.dart';
+import 'bastion_network_stats.dart';
 import 'bastion_phone_position.dart';
 import 'bastion_field_alerts.dart';
 import 'bastion_drive_check.dart';
@@ -1403,6 +1404,7 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
         try {
           final envelope = pb.FromRadio.fromBuffer(bytes);
           if (!envelope.hasPacket()) return;
+          BastionNetworkStats.instance.onPacket(envelope.packet, local: local);
           final packet = TrafficPacket.fromMeshPacket(envelope.packet, local: local, heard: DateTime.now());
           if (packet != null) traffic.add(packet);
         } on InvalidProtocolBufferException {

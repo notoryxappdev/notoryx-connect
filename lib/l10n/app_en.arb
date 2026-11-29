@@ -2384,6 +2384,8 @@
   "pdMqttSub": "Passes your radio's MQTT traffic through this phone's internet connection, to the server set on the radio.",
   "pdModeration": "Moderation",
   "pdModerationSub": "Downloads the list of flagged senders. A report is sent only when you file one.",
+  "pdNetworkStats": "Network stats",
+  "pdNetworkStatsSub": "Every few minutes, sends meshmayhem.org a count of the packets your radio heard, the best signal, the most hops and a short scrambled ID for each node heard. Never messages, names or locations. The site sees your IP address.",
   "pdWebhooks": "Automation web addresses",
   "pdWebhooksSub": "Automations you create with a web address send their details there when they run.",
   "pdLocation": "Share my location",
@@ -5269,6 +5271,7 @@
   "trlKindLocality": "Place",
   "trlKindWaypoint": "Saved waypoint",
   "pvSent10": "The bounds of an area to OpenStreetMap’s Overpass service, only when you download trails; it sees your IP address",
+  "pvSent11": "A count of packets heard, the best signal, the most hops and short scrambled node IDs to sentinel.meshmayhem.org every few minutes, only if you turn on Network stats; it sees your IP address",
   "@trlWithin": {
     "placeholders": {
       "distance": {
