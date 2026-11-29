@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1287,6 +1286,22 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get setWidgetSub =>
       'Aus: Das Widget zeigt nur, wie viele Nachrichten ungelesen sind. An: Es zeigt auch Absender und Text, die jeder sehen kann, der das Telefon in der Hand hält.';
+
+  @override
+  String get setWidgetTrack => 'Knoten verfolgen';
+
+  @override
+  String get setWidgetTrackSub =>
+      'Den Status eines Knotens auf einen Blick im Widget anzeigen.';
+
+  @override
+  String get setWidgetTrackNone => 'Kein Knoten ausgewählt';
+
+  @override
+  String get setWidgetTrackTitle => 'Knoten im Widget verfolgen';
+
+  @override
+  String get setWidgetTrackClear => 'Keine Verfolgung';
 
   @override
   String get setDemoSub =>
@@ -3407,6 +3422,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get pdModerationSub =>
       'Lädt die Liste markierter Absender. Eine Meldung wird nur gesendet, wenn du eine einreichst.';
+
+  @override
+  String get pdNetworkStats => 'Netzstatistik';
+
+  @override
+  String get pdNetworkStatsSub =>
+      'Sendet alle paar Minuten an meshmayhem.org, wie viele Pakete dein Funkgerät gehört hat, das beste Signal, die meisten Hops und eine kurze, unkenntlich gemachte Kennung für jeden gehörten Knoten. Niemals Nachrichten, Namen oder Standorte. Die Website sieht deine IP-Adresse.';
 
   @override
   String get pdWebhooks => 'Webadressen von Automationen';
@@ -6363,7 +6385,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           '$count weitere Geräte in der Nähe sind keine Meshtastic-Funkgeräte und werden daher ausgeblendet.',
-      one: '1 weiteres Gerät in der Nähe ist kein Meshtastic-Funkgerät und wird daher ausgeblendet.',
+      one:
+          '1 weiteres Gerät in der Nähe ist kein Meshtastic-Funkgerät und wird daher ausgeblendet.',
     );
     return '$_temp0';
   }
@@ -7868,6 +7891,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get pvSent10 =>
       'Die Grenzen eines Gebiets an den Overpass-Dienst von OpenStreetMap, nur wenn Sie Wege laden; er sieht Ihre IP-Adresse';
+
+  @override
+  String get pvSent11 =>
+      'Die Zahl gehörter Pakete, das beste Signal, die meisten Hops und kurze, unkenntlich gemachte Knotenkennungen alle paar Minuten an sentinel.meshmayhem.org, nur wenn Sie Netzstatistik einschalten; der Server sieht Ihre IP-Adresse';
 
   @override
   String get homeFieldTools => 'Feldwerkzeuge';

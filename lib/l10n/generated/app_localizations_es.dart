@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1281,6 +1280,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get setWidgetSub =>
       'Desactivado: el widget solo muestra cuántos mensajes hay sin leer. Activado: también muestra el remitente y el texto, visibles para quien tenga el teléfono.';
+
+  @override
+  String get setWidgetTrack => 'Rastrear un nodo';
+
+  @override
+  String get setWidgetTrackSub =>
+      'Ver el estado de un nodo de un vistazo en el widget.';
+
+  @override
+  String get setWidgetTrackNone => 'Ningún nodo seleccionado';
+
+  @override
+  String get setWidgetTrackTitle => 'Rastrear un nodo en el widget';
+
+  @override
+  String get setWidgetTrackClear => 'Sin rastreo';
 
   @override
   String get setDemoSub =>
@@ -3398,6 +3413,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get pdModerationSub =>
       'Descarga la lista de remitentes marcados. Solo se envía un informe cuando lo presentas tú.';
+
+  @override
+  String get pdNetworkStats => 'Estadísticas de la red';
+
+  @override
+  String get pdNetworkStatsSub =>
+      'Cada pocos minutos envía a meshmayhem.org cuántos paquetes oyó tu radio, la mejor señal, el mayor número de saltos y un identificador corto y codificado de cada nodo oído. Nunca mensajes, nombres ni ubicaciones. El sitio web ve tu dirección IP.';
 
   @override
   String get pdWebhooks => 'Direcciones web de automatizaciones';
@@ -6337,7 +6359,8 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other:
           '$count dispositivos cercanos no son radios Meshtastic, así que están ocultos.',
-      one: '1 dispositivo cercano no es una radio Meshtastic, así que está oculto.',
+      one:
+          '1 dispositivo cercano no es una radio Meshtastic, así que está oculto.',
     );
     return '$_temp0';
   }
@@ -7840,6 +7863,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get pvSent10 =>
       'Los límites de una zona al servicio Overpass de OpenStreetMap, solo cuando descargas senderos; ve tu dirección IP';
+
+  @override
+  String get pvSent11 =>
+      'El número de paquetes oídos, la mejor señal, el mayor número de saltos e identificadores de nodo cortos y codificados a sentinel.meshmayhem.org cada pocos minutos, solo si activas Estadísticas de la red; ve tu dirección IP';
 
   @override
   String get homeFieldTools => 'Herramientas de campo';

@@ -62,6 +62,7 @@ class SupportReportPage extends StatelessWidget {
         'MQTT proxy': onOff(prefs.mqttProxy),
         'Store and forward catch-up': onOff(prefs.storeForwardCatchUp),
         'Link previews': onOff(prefs.linkPreviews),
+        'Network stats sharing': onOff(prefs.shareNetworkStats),
         'Statistics': onOff(prefs.statistics),
         'Mesh health': onOff(prefs.meshHealth),
         'Encounters': onOff(prefs.encounters),

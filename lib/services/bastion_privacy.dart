@@ -13,6 +13,7 @@ enum PrivacyThing {
   linkPreviews,
   mqttProxy,
   moderation,
+  networkStats,
   webhooks,
   location,
   tak,
@@ -37,6 +38,7 @@ List<PrivacyItem> privacyItems({
   required bool mqttProxy,
   required bool linkPreviews,
   required bool moderation,
+  required bool networkStats,
   required bool tak,
   bool? sms,
 }) {
@@ -49,6 +51,7 @@ List<PrivacyItem> privacyItems({
     PrivacyItem(PrivacyThing.linkPreviews, PrivacyRoute.internet, s(linkPreviews), canSwitch: true),
     PrivacyItem(PrivacyThing.mqttProxy, PrivacyRoute.internet, s(mqttProxy), canSwitch: true),
     PrivacyItem(PrivacyThing.moderation, PrivacyRoute.internet, s(moderation), canSwitch: true),
+    PrivacyItem(PrivacyThing.networkStats, PrivacyRoute.internet, s(networkStats), canSwitch: true),
     const PrivacyItem(PrivacyThing.webhooks, PrivacyRoute.internet, PrivacyState.whenAsked),
     PrivacyItem(PrivacyThing.location, PrivacyRoute.mesh, s(shareLocation), canSwitch: true),
     PrivacyItem(PrivacyThing.tak, PrivacyRoute.otherApps, s(tak)),
