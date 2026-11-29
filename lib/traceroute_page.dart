@@ -33,9 +33,26 @@ class _TraceroutePageState extends State<TraceroutePage> {
   Object? _error;
   bool _running = false;
 
+  // Last successful result for the same target, used by the fallback.
+  TracerouteResult? _lastGoodResult;
+  int? _lastGoodTarget;
+
+  // Incremental fallback: when the first trace times out and we have a
+  // previous result, strip relay hops one at a time from the far end until
+  // one responds, so we show exactly where the path breaks.
+  bool _findingBreak = false;
+  bool _partialResult = false;
+  int _fallbackHopsStripped = 0;
+  int _fallbackOriginalHopCount = 0;
+  List<int> _fallbackRelays = [];
+
   Future<void> _run() async {
     final target = _target;
     if (target == null) return;
+    _findingBreak = false;
+    _partialResult = false;
+    _fallbackHopsStripped = 0;
+    _fallbackRelays = [];
     setState(() {
       _running = true;
       _result = null;
@@ -46,18 +63,83 @@ class _TraceroutePageState extends State<TraceroutePage> {
     try {
       final result = await widget.radio.traceroute(target);
       clock.stop();
-      if (mounted) {
+      if (!mounted) return;
+      setState(() {
+        _result = result;
+        _sentAt = sentAt;
+        _roundTrip = clock.elapsed;
+        _running = false;
+      });
+      if (target == _target) {
+        _lastGoodResult = result;
+        _lastGoodTarget = target;
+      }
+    } on MeshtasticTracerouteException catch (error) {
+      clock.stop();
+      if (!mounted) {
+        setState(() => _running = false);
+        return;
+      }
+      final lastGood = _lastGoodTarget == target ? _lastGoodResult : null;
+      if (lastGood != null && lastGood.towards.length >= 2) {
+        // We have a previous successful route with at least one relay.
+        // Try each relay from the farthest inward until one responds.
+        _fallbackOriginalHopCount = lastGood.towards.length;
+        // towards = [relay1, relay2, ..., relayN, destination]
+        // relays = towards minus the destination at the end
+        final relays = lastGood.towards
+            .sublist(0, lastGood.towards.length - 1)
+            .map((h) => h.nodeNum)
+            .toList();
+        _fallbackRelays = relays.reversed.toList(); // farthest relay first
+        _findingBreak = true;
+        setState(() {});
+        _startFallback(target);
+      } else {
         setState(() {
-          _result = result;
-          _sentAt = sentAt;
-          _roundTrip = clock.elapsed;
+          _error = error;
+          _running = false;
         });
       }
     } catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _running = false);
+      if (mounted) setState(() { _error = error; _running = false; });
     }
+  }
+
+  Future<void> _startFallback(int originalTarget) async {
+    while (_fallbackRelays.isNotEmpty) {
+      if (!mounted) return;
+      final relay = _fallbackRelays.first;
+      try {
+        final result = await widget.radio.traceroute(relay);
+        if (!mounted) return;
+        // This relay responded: the hops after it (up to destination) are broken.
+        _findingBreak = false;
+        _partialResult = true;
+        _fallbackHopsStripped = _fallbackOriginalHopCount - result.towards.length;
+        setState(() {
+          _result = result;
+          _sentAt = DateTime.now();
+          _roundTrip = Duration.zero;
+          _running = false;
+        });
+        return;
+      } on MeshtasticTracerouteException {
+        _fallbackRelays.removeAt(0);
+        if (mounted) setState(() {}); // keep "finding…" visible
+      } catch (_) {
+        break;
+      }
+    }
+    // Every relay timed out too.
+    if (!mounted) return;
+    _findingBreak = false;
+    _partialResult = true;
+    _fallbackHopsStripped = _fallbackOriginalHopCount;
+    _error = MeshtasticTracerouteException(
+      'No relay in the last known path responded.',
+    );
+    setState(() { _running = false; });
   }
 
   bool _hasPosition(int num) {
@@ -123,7 +205,9 @@ class _TraceroutePageState extends State<TraceroutePage> {
                   icon: _running
                       ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.route),
-                  label: Text(_running ? l.trcRunning : l.trcRun),
+                  label: Text(_running
+                      ? (_findingBreak ? 'Finding where path stops…' : l.trcRunning)
+                      : l.trcRun),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -139,6 +223,14 @@ class _TraceroutePageState extends State<TraceroutePage> {
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: Text(l.trcNoNodes),
+                  ),
+                if (_partialResult && _fallbackHopsStripped > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: _PartialResultBanner(
+                      hopsStripped: _fallbackHopsStripped,
+                      totalHops: _fallbackOriginalHopCount,
+                    ),
                   ),
                 if (_error != null)
                   Padding(
@@ -200,6 +292,46 @@ class _TraceroutePageState extends State<TraceroutePage> {
           },
         ),
       );
+}
+
+/// Yellow banner shown when the incremental fallback found that some hops
+/// in a previously-known path no longer respond.
+class _PartialResultBanner extends StatelessWidget {
+  const _PartialResultBanner({
+    required this.hopsStripped,
+    required this.totalHops,
+  });
+
+  final int hopsStripped;
+  final int totalHops;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: NxPalette.amberBright.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(NxRadius.sm),
+        border: Border.all(color: NxPalette.amberDeep.withValues(alpha: 0.5)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: NxPalette.amberDeep, size: 18),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                'Last $hopsStripped of $totalHops hop${hopsStripped == 1 ? '' : 's'} '
+                'didn\'t respond — showing where path stops.',
+                style: TextStyle(fontSize: 13, color: scheme.onSurface),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// A route as one sentence for screen readers: each step with its signal
