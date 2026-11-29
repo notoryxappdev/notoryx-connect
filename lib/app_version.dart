@@ -1,2 +1,2 @@
 /// App version written into backups; must match `version:` in pubspec.yaml.
-const bastionAppVersion = '1.0.0+70';
+const bastionAppVersion = '1.0.0+71';
