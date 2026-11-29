@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../storage/contact_store.dart';
 import 'meshtastic_node_database.dart';
 
 double? _toDouble(Object? value) => value is num ? value.toDouble() : null;
@@ -268,8 +269,20 @@ class BastionNodeVault {
     );
   }
 
+  static String _radioHexFromKey(String key) {
+    if (key == legacyKey) return 'legacy';
+    if (key.startsWith('bastion.nodevault.v2.radio.')) {
+      return key.substring('bastion.nodevault.v2.radio.'.length);
+    }
+    return key;
+  }
+
   /// Reads records stored under [key]; null when storage could not be read.
   Future<Map<int, BastionNodeRecord>?> _read(String key) async {
+    final store = ContactStore.instance;
+    if (store != null) {
+      return store.readRecords(_radioHexFromKey(key));
+    }
     final String? raw;
     try {
       raw = await _store.getString(key);
@@ -298,6 +311,21 @@ class BastionNodeVault {
   Future<void> _loadAnnotations() async {
     if (_annotationsLoaded) return;
     _annotationsLoaded = true;
+    final store = ContactStore.instance;
+    if (store != null) {
+      try {
+        final loaded = await store.readAnnotations();
+        if (loaded != null) {
+          _annotations.addAll(loaded);
+          _sorted = null;
+        } else {
+          _annotationsBlocked = true;
+        }
+      } catch (_) {
+        _annotationsBlocked = true;
+      }
+      return;
+    }
     try {
       final raw = await _store.getString(annotationsKey);
       if (raw == null) return;
@@ -341,11 +369,20 @@ class BastionNodeVault {
       _sorted = null;
       if (!await _saveRecords()) return null;
     } else {
-      try {
-        await _store.setString(radioKey(radio), jsonEncode(
-          target.values.map((r) => r.copyWith(favorite: false, note: '').toJson()).toList()));
-      } catch (_) {
-        return null;
+      final store = ContactStore.instance;
+      if (store != null) {
+        final ok = await store.writeRecords(
+          radio.toRadixString(16).padLeft(8, '0'),
+          target.values.map((r) => r.copyWith(favorite: false, note: '')),
+        );
+        if (!ok) return null;
+      } else {
+        try {
+          await _store.setString(radioKey(radio), jsonEncode(
+            target.values.map((r) => r.copyWith(favorite: false, note: '').toJson()).toList()));
+        } catch (_) {
+          return null;
+        }
       }
     }
     await _loadAnnotations();
@@ -440,6 +477,13 @@ class BastionNodeVault {
   Future<bool> _saveRecords() async {
     final radio = _radio;
     if (radio == null || _recordsBlocked) return false;
+    final store = ContactStore.instance;
+    if (store != null) {
+      return store.writeRecords(
+        radio.toRadixString(16).padLeft(8, '0'),
+        _records.values.map((r) => r.copyWith(favorite: false, note: '')),
+      );
+    }
     try {
       await _store.setString(radioKey(radio), jsonEncode(
         _records.values.map((r) => r.copyWith(favorite: false, note: '').toJson()).toList()));
@@ -451,6 +495,10 @@ class BastionNodeVault {
 
   Future<bool> _saveAnnotations() async {
     if (_annotationsBlocked) return false;
+    final store = ContactStore.instance;
+    if (store != null) {
+      return store.writeAnnotations(_annotations);
+    }
     try {
       await _store.setString(annotationsKey, jsonEncode({
         for (final e in _annotations.entries)
