@@ -145,7 +145,7 @@ class _PhoneBackupPageState extends State<PhoneBackupPage> {
     canPop: !_busy,
     child: Scaffold(
       appBar: AppBar(title: Text(l.pbTitle)),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
         Text(l.pbIntro),
         const SizedBox(height: 16),
         TextField(controller: _password, obscureText: true, enableSuggestions: false,

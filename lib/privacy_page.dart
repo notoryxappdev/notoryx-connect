@@ -106,7 +106,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
     canPop: !_busy,
     child: Scaffold(
       appBar: AppBar(title: Text(l.pvTitle)),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
         Text(l.pvIntro),
         const SizedBox(height: 12),
         Card(child: ListTile(

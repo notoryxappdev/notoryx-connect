@@ -62,7 +62,7 @@ class _SmsRelayPageState extends State<SmsRelayPage> {
         animation: Listenable.merge([relay, widget.radio]),
         builder: (context, _) {
           final nodes = [for (final n in widget.radio.nodes) if (n.num != widget.radio.localNodeNum) n];
-          return ListView(padding: const EdgeInsets.all(16), children: [
+          return ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
             Text(l.smsHelp),
             if (_status != null) Semantics(liveRegion: true, child: Padding(padding: const EdgeInsets.only(top: 8), child: Text(_status!))),
             SwitchListTile(key: const ValueKey('sms-enabled'), contentPadding: EdgeInsets.zero,

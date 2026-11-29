@@ -98,7 +98,7 @@ class _BeaconPageState extends State<BeaconPage> {
         final next = radio.nextBeaconAllowed;
         final canSend = radio.isReady && next == null && !_sending &&
             _message.text.trim().isNotEmpty && _bytes <= BastionBeaconLog.maxMessageBytes;
-        return ListView(padding: const EdgeInsets.all(16), children: [
+        return ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
           Text(l.bcIntro),
           const SizedBox(height: 16),
           Card(child: Padding(
