@@ -58,6 +58,14 @@ class HomePage extends StatelessWidget {
               title: l.homeFirmwareTitle,
               message: advice,
             ),
+        if (radio.isReady && !radio.rebroadcasts)
+          const NxBanner(
+            key: ValueKey('home-rebroadcast-disabled'),
+            tone: NxTone.warning,
+            icon: Icons.info_outline,
+            title: 'Packet forwarding is off',
+            message: 'This radio is configured to receive packets without rebroadcasting them.',
+          ),
         if (radio.isReady && radio.nodeIdMigrationAlert)
           NxBanner(
             key: const ValueKey('home-node-id-migration'),
