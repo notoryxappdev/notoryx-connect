@@ -77,6 +77,10 @@ void main() {
       final m = MeshtasticTextCodec.decodeMeshPacket(p.writeToBuffer())!;
       expect(m.pkiEncrypted, isTrue);
       expect(m.signed, isTrue);
+      p.clearXeddsaSigned();
+      final encryptedOnly = MeshtasticTextCodec.decodeMeshPacket(p.writeToBuffer())!;
+      expect(encryptedOnly.pkiEncrypted, isTrue);
+      expect(encryptedOnly.signed, isFalse);
       final plain = MeshtasticTextCodec.decodeMeshPacket((p
             ..pkiEncrypted = false
             ..xeddsaSigned = false)
