@@ -496,6 +496,8 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
       _clock(message.timestamp),
       if (message.replayed) l.chatsReplayed
       else if (message.viaMqtt) l.chatsViaMqtt
+      else if (!outgoing && message.relayNode != null && (message.hops ?? 0) > 0)
+        _pathSummary(message)
       else if (!outgoing)
         if (_hopsLabel(context, message.hops) case final hops?) hops,
     ].join(' • ');
