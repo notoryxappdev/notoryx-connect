@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// Scans one QR code with the camera and returns its text.
@@ -36,6 +37,14 @@ class _QrScanPageState extends State<QrScanPage> {
     }
   }
 
+  Future<void> _pickFromGallery() async {
+    final file = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (file == null) return;
+    final capture = await _controller.analyzeImage(file.path);
+    if (capture == null || !mounted) return;
+    _onDetect(capture);
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
@@ -45,6 +54,11 @@ class _QrScanPageState extends State<QrScanPage> {
               tooltip: 'Flashlight',
               icon: const Icon(Icons.flashlight_on_outlined),
               onPressed: _controller.toggleTorch,
+            ),
+            IconButton(
+              tooltip: 'Photo library',
+              icon: const Icon(Icons.photo_library_outlined),
+              onPressed: _pickFromGallery,
             ),
           ],
         ),
