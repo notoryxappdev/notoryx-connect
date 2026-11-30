@@ -5,6 +5,7 @@ enum CoverageBand { strong, fair, weak }
 
 /// Square sizes the heatmap can use.
 enum CoverageSquare {
+  m50(50),
   m100(100),
   m300(300);
 
