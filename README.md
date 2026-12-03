@@ -33,7 +33,7 @@ NOTORYX Connect pairs your phone with a radio over Bluetooth, Wi-Fi or USB so yo
 
 <sub>Screenshots show the default BLACKOUT theme (and Bare Beauty, the light theme), rendered from the app's built-in demo mode: a pretend radio and mesh with made-up names, not a live radio. Map tiles need the internet, so the base map is blank in these renders.</sub>
 
-> **Status (28 November 2026):** the latest release is **v1.0.0-beta.54** (version 1.0.0, build 68). It is a test beta. Recent betas were checked on one phone (a Samsung Galaxy A15) with one radio (a Seeed T1000-E running Meshtastic firmware). Many features (USB, Wi-Fi, MQTT proxy, remote admin, offline map files, trail routing, SOS relay, Windows and macOS builds) have automated tests but have not yet been checked on a range of phones, radios and firmware versions. Don't rely on it as your only way to call for help. Please [report issues](../../issues).
+> **Status (3 December 2026):** the latest release is **v1.0.0-beta.57** (version 1.0.0, build 72). It is a test beta. Recent betas were checked on one phone (a Samsung Galaxy A15) with one radio (a Seeed T1000-E running Meshtastic firmware). Many features (USB, Wi-Fi, MQTT proxy, remote admin, offline map files, trail routing, SOS relay, Windows and macOS builds) have automated tests but have not yet been checked on a range of phones, radios and firmware versions. Don't rely on it as your only way to call for help. Please [report issues](../../issues).
 
 ## Download
 
