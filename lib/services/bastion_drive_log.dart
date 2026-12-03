@@ -780,14 +780,22 @@ class BastionDriveLog extends ChangeNotifier {
     return last;
   }
 
-  /// Starts a new trip for [radio]. Does nothing if one is recording. A
-  /// paused trip of the same radio resumes; one of another radio ends first.
-  Future<DriveTrip> start(int radio, {String? name, DateTime? now}) async {
+  /// Starts a new trip for [radio] on [settings]. Does nothing if one is
+  /// recording. A paused trip of the same radio resumes, unless its known
+  /// settings have changed; any other paused trip ends first.
+  Future<DriveTrip> start(
+    int radio, {
+    String? name,
+    DateTime? now,
+    DriveRadioSettings? settings,
+  }) async {
     if (error != null) throw StateError(error!);
     final open = current;
     if (open != null) {
       if (!_paused) return open;
-      if (open.radio == radio) {
+      final was = open.settings;
+      if (open.radio == radio &&
+          (was == null || settings == null || was == settings)) {
         _paused = false;
         _radio = radio;
         _lastLogged.clear();
@@ -806,8 +814,14 @@ class BastionDriveLog extends ChangeNotifier {
     final label = name?.trim().isNotEmpty == true
         ? name!.trim()
         : _defaultName(at.toLocal());
-    final id = await _store.addTrip(label, at, radio);
-    final trip = DriveTrip(id: id, name: label, started: at, radio: radio);
+    final id = await _store.addTrip(label, at, radio, settings: settings);
+    final trip = DriveTrip(
+      id: id,
+      name: label,
+      started: at,
+      radio: radio,
+      settings: settings,
+    );
     _trips.add(trip);
     _radio = radio;
     _lastLogged.clear();
@@ -839,13 +853,7 @@ class BastionDriveLog extends ChangeNotifier {
     if (running == null) return;
     final at = (now ?? DateTime.now()).toUtc();
     final i = _trips.indexOf(running);
-    _trips[i] = DriveTrip(
-      id: running.id,
-      name: running.name,
-      started: running.started,
-      ended: at,
-      radio: running.radio,
-    );
+    _trips[i] = running.copyWith(ended: at);
     notifyListeners();
     try {
       await _store.endTrip(running.id, at);
@@ -872,14 +880,7 @@ class BastionDriveLog extends ChangeNotifier {
     final i = _trips.indexWhere((t) => t.id == id);
     if (label.isEmpty || i < 0) return;
     await _store.renameTrip(id, label);
-    final t = _trips[i];
-    _trips[i] = DriveTrip(
-      id: t.id,
-      name: label,
-      started: t.started,
-      ended: t.ended,
-      radio: t.radio,
-    );
+    _trips[i] = _trips[i].copyWith(name: label);
     notifyListeners();
   }
 
@@ -892,11 +893,17 @@ class BastionDriveLog extends ChangeNotifier {
     DateTime? ended,
     required List<DrivePoint> points,
     required List<DriveSample> samples,
+    DriveRadioSettings? settings,
   }) async {
     if (error != null) throw StateError(error!);
     final end =
         ended ?? samples.lastOrNull?.time ?? points.lastOrNull?.time ?? started;
-    final id = await _store.addTrip(name, started.toUtc(), null);
+    final id = await _store.addTrip(
+      name,
+      started.toUtc(),
+      null,
+      settings: settings,
+    );
     final moved = [
       for (final s in samples) DriveSample.fromRow({...s.toRow(), 'trip': id}),
     ];
@@ -922,6 +929,7 @@ class BastionDriveLog extends ChangeNotifier {
       name: name,
       started: started.toUtc(),
       ended: end.toUtc(),
+      settings: settings,
     );
     _trips.add(trip);
     _samples.addAll(moved);

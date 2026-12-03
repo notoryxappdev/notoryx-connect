@@ -897,6 +897,7 @@ class _DrivePageState extends State<DrivePage> {
         ended: file.ended,
         points: file.points,
         samples: file.samples,
+        settings: file.settings,
       );
       if (mounted) setState(() => _shown = trip.id);
       messenger.showSnackBar(
