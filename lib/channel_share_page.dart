@@ -393,7 +393,7 @@ class _TeamSharePageState extends State<TeamSharePage> {
         future: _channels,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return ListView(padding: const EdgeInsets.all(16), children: [
+            return ListView(padding: const EdgeInsets.all(16).safeBottom(context), children: [
               Text(l.csReadFailed('${snapshot.error}')),
               Align(
                 alignment: Alignment.centerLeft,
