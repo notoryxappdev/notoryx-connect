@@ -109,7 +109,7 @@ class _ChannelSharePageState extends State<ChannelSharePage> {
             if (set == null) return const Center(child: CircularProgressIndicator());
             final link = MeshtasticChannelUrl.encode(set);
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16).safeBottom(context),
               children: [
                 Center(
                   child: Container(

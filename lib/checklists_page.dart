@@ -326,7 +326,7 @@ class _ChecklistRunPageState extends State<ChecklistRunPage> {
         final type = Theme.of(context).textTheme;
         return Scaffold(
           appBar: AppBar(title: Text(run.title)),
-          body: ListView(padding: NxSpace.page, children: [
+          body: ListView(padding: NxSpace.page.safeBottom(context), children: [
             Text(l.clStarted(_when(context, run.startedAt)), style: type.bodyMedium),
             if (run.finished) Text(l.clFinishedAt(_when(context, run.finishedAt!)), style: type.bodyMedium),
             const SizedBox(height: NxSpace.xs),

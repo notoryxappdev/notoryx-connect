@@ -163,7 +163,7 @@ class _StoreForwardTabState extends State<_StoreForwardTab> {
     final radio = widget.radio;
     final routers = radio.storeForwardRouters;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16).safeBottom(context),
       children: [
         Text(
           l.mtStoreForwardHelp,

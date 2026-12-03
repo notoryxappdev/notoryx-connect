@@ -814,7 +814,7 @@ class _SarnegImportScreenState extends State<SarnegImportScreen> {
       child: Scaffold(
         appBar: AppBar(title: Text(t.sarneg_importTitle)),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16).safeBottom(context),
           children: [
             if (_scanning)
               SizedBox(
