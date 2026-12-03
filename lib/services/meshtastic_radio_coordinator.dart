@@ -2625,10 +2625,7 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
     unawaited(_dayTracks.flush());
     unawaited(_journal.flush());
     unawaited(_telemetryHistory.flush());
-    await _coverageLocation?.cancel();
-    _coverageLocation = null;
-    _coverageFix = null;
-    await BastionDriveLog.instance.stop();
+    await _pauseDrive(BastionText.l.drvPausedRadio);
     final messaging = _messaging;
     if (messaging != null) _syncMessageSnapshot(messaging);
     await _nodeSubscription?.cancel();

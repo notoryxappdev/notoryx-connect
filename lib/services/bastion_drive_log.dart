@@ -952,7 +952,7 @@ class BastionDriveLog extends ChangeNotifier {
     DateTime now,
   ) async {
     final trip = current;
-    if (trip == null || error != null || fix == null) return false;
+    if (trip == null || _paused || error != null || fix == null) return false;
     if (packet.from == 0 ||
         packet.from == 0xffffffff ||
         packet.from == _radio ||
