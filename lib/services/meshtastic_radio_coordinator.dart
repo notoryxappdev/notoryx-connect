@@ -80,6 +80,7 @@ import 'meshtastic_stream_transport.dart';
 import 'meshtastic_usb_transport.dart';
 import 'meshtastic_text_codec.dart';
 import 'meshtastic_traceroute.dart';
+import 'meshtastic_websocket_transport.dart';
 import 'bastion_traffic.dart';
 import 'bastion_lookalike.dart';
 import 'meshtastic_nodedb_import.dart';
@@ -446,6 +447,8 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
         ? ''
         : ' (${_lastDevice!.isUsb
               ? 'USB'
+              : _lastDevice!.isWebSocket
+              ? 'WebSocket'
               : _lastDevice!.isNetwork
               ? 'Wi-Fi'
               : 'Bluetooth'})';
@@ -1443,6 +1446,11 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
         device.networkAddress,
         device.usbDeviceId,
       )) {
+        (final address?, _) when device.isWebSocket => MeshtasticWebSocketTransport(
+          host: address.host,
+          port: address.port,
+          secure: device.isSecureWebSocket,
+        ),
         (final address?, _) => MeshtasticTcpTransport(
           host: address.host,
           port: address.port,

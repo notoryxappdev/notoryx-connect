@@ -29,6 +29,22 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Port'), '70000');
     await tester.pump();
     expect(connect().onPressed, isNull, reason: 'port out of range');
+
+    String port() => tester.widget<TextField>(find.widgetWithText(TextField, 'Port')).controller!.text;
+    await tester.enterText(find.widgetWithText(TextField, 'Port'), '4403');
+    await tester.pump();
+    await tester.tap(find.text('WebSocket'));
+    await tester.pumpAndSettle();
+    expect(port(), '80', reason: 'WebSocket default port');
+    expect(find.textContaining('Firmware 2.8.3'), findsOneWidget);
+    await tester.tap(find.text('TCP'));
+    await tester.pumpAndSettle();
+    expect(port(), '4403');
+    await tester.enterText(find.widgetWithText(TextField, 'Port'), '8080');
+    await tester.tap(find.text('WebSocket'));
+    await tester.pumpAndSettle();
+    expect(port(), '8080', reason: 'a typed port is kept');
+
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

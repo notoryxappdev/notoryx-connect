@@ -21,8 +21,19 @@ class MeshtasticBleDevice {
   factory MeshtasticBleDevice.network(String host, {int port = 4403}) =>
       MeshtasticBleDevice(id: 'tcp:$host:$port', name: host, rssi: 0, advertisedServices: const []);
 
-  /// Whether this radio is reached over the network.
-  bool get isNetwork => id.startsWith('tcp:');
+  /// A radio reached over a WebSocket at /api/v1/ws (firmware 2.8.3 or
+  /// newer). Its [id] is "ws:host:port", or "wss:host:port" with TLS.
+  factory MeshtasticBleDevice.webSocket(String host, {int port = 80, bool secure = false}) =>
+      MeshtasticBleDevice(id: '${secure ? 'wss' : 'ws'}:$host:$port', name: host, rssi: 0, advertisedServices: const []);
+
+  /// Whether this radio is reached over the network, by TCP or WebSocket.
+  bool get isNetwork => id.startsWith('tcp:') || isWebSocket;
+
+  /// Whether this network radio is reached over a WebSocket.
+  bool get isWebSocket => id.startsWith('ws:') || id.startsWith('wss:');
+
+  /// Whether the WebSocket uses TLS (wss://).
+  bool get isSecureWebSocket => id.startsWith('wss:');
 
   /// A radio on a USB cable. Its [id] is "usb:<Android device id>".
   factory MeshtasticBleDevice.usb(int deviceId, String name) =>
@@ -40,9 +51,11 @@ class MeshtasticBleDevice {
   /// Host and port of a network radio.
   ({String host, int port})? get networkAddress {
     if (!isNetwork) return null;
-    final rest = id.substring(4);
+    final rest = id.substring(id.indexOf(':') + 1);
     final colon = rest.lastIndexOf(':');
-    return (host: rest.substring(0, colon), port: int.tryParse(rest.substring(colon + 1)) ?? 4403);
+    final fallback = isWebSocket ? 80 : 4403;
+    if (colon < 0) return (host: rest, port: fallback);
+    return (host: rest.substring(0, colon), port: int.tryParse(rest.substring(colon + 1)) ?? fallback);
   }
 
   bool get advertisesMeshtastic => advertisedServices

@@ -86,7 +86,7 @@ class _NodesPage extends StatelessWidget {
       // Remembering the address is a convenience.
     }
     if (!context.mounted) return;
-    final address = await showDialog<({String host, int port})>(
+    final address = await showDialog<({String host, int port, bool webSocket})>(
       context: context,
       builder: (_) => _NetworkRadioDialog(initialHost: last ?? ''),
     );
@@ -98,7 +98,9 @@ class _NodesPage extends StatelessWidget {
     }
     try {
       await radio.connect(
-        MeshtasticBleDevice.network(address.host, port: address.port),
+        address.webSocket
+            ? MeshtasticBleDevice.webSocket(address.host, port: address.port)
+            : MeshtasticBleDevice.network(address.host, port: address.port),
       );
     } catch (error) {
       messenger.showSnackBar(
@@ -595,6 +597,7 @@ class _NetworkRadioDialog extends StatefulWidget {
 class _NetworkRadioDialogState extends State<_NetworkRadioDialog> {
   late final _host = TextEditingController(text: widget.initialHost);
   final _port = TextEditingController(text: '4403');
+  bool _webSocket = false;
 
   @override
   void dispose() {
@@ -624,6 +627,23 @@ class _NetworkRadioDialogState extends State<_NetworkRadioDialog> {
         children: [
           Text(l.nodesWifiHelp),
           const SizedBox(height: NxSpace.sm),
+          SegmentedButton<bool>(
+            key: const ValueKey('network-link-kind'),
+            segments: [
+              ButtonSegment(value: false, label: Text(l.nodesLinkTcp)),
+              ButtonSegment(value: true, label: Text(l.nodesLinkWebSocket)),
+            ],
+            selected: {_webSocket},
+            onSelectionChanged: (choice) => setState(() {
+              _webSocket = choice.single;
+              // Swap the default port, but keep one the user typed.
+              final typed = _port.text.trim();
+              if (typed == '4403' || typed == '80' || typed.isEmpty) {
+                _port.text = _webSocket ? '80' : '4403';
+              }
+            }),
+          ),
+          const SizedBox(height: NxSpace.sm),
           TextField(
             controller: _host,
             autofocus: true,
@@ -641,7 +661,8 @@ class _NetworkRadioDialogState extends State<_NetworkRadioDialog> {
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: l.nodesPort,
-              helperText: l.nodesPortHelp,
+              helperText: _webSocket ? l.nodesWebSocketHelp : l.nodesPortHelp,
+              helperMaxLines: 3,
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -654,7 +675,7 @@ class _NetworkRadioDialogState extends State<_NetworkRadioDialog> {
         ),
         FilledButton(
           onPressed: ok
-              ? () => Navigator.pop(context, (host: host, port: port))
+              ? () => Navigator.pop(context, (host: host, port: port, webSocket: _webSocket))
               : null,
           child: Text(l.commonConnect),
         ),
