@@ -44,6 +44,7 @@ class DriveTrip {
     required this.started,
     this.ended,
     this.radio,
+    this.settings,
   });
 
   final int id;
@@ -52,7 +53,21 @@ class DriveTrip {
   final DateTime? ended;
   final int? radio;
 
+  /// The radio settings the drive was recorded on; null for drives saved
+  /// before they were kept.
+  final DriveRadioSettings? settings;
+
   bool get running => ended == null;
+
+  /// This trip with a new [name] or [ended] time.
+  DriveTrip copyWith({String? name, DateTime? ended}) => DriveTrip(
+    id: id,
+    name: name ?? this.name,
+    started: started,
+    ended: ended ?? this.ended,
+    radio: radio,
+    settings: settings,
+  );
 
   Map<String, Object?> toRow() => {
     'id': id,
@@ -60,6 +75,7 @@ class DriveTrip {
     'started': started.toUtc().toIso8601String(),
     'ended': ended?.toUtc().toIso8601String(),
     'radio': radio,
+    ...DriveRadioSettings.row(settings),
   };
 
   static DriveTrip fromRow(Map<String, Object?> r) => DriveTrip(
@@ -68,7 +84,71 @@ class DriveTrip {
     started: DateTime.parse(r['started']! as String),
     ended: r['ended'] == null ? null : DateTime.parse(r['ended']! as String),
     radio: r['radio'] as int?,
+    settings: DriveRadioSettings.fromJson(r),
   );
+}
+
+/// The radio settings a drive was recorded on, so drives on different
+/// settings can be told apart. Any part may be unknown.
+@immutable
+class DriveRadioSettings {
+  const DriveRadioSettings({this.region, this.preset, this.slot, this.channel});
+
+  /// Region code, such as "US" or "EU_868".
+  final String? region;
+
+  /// Modem preset, such as "LongFast", or "Custom" for custom LoRa settings.
+  final String? preset;
+
+  /// Frequency slot; 0 means the radio picks it from the channel name.
+  final int? slot;
+
+  /// The primary channel's name.
+  final String? channel;
+
+  bool get isEmpty =>
+      region == null && preset == null && slot == null && channel == null;
+
+  /// Database columns for [s], all null when unknown.
+  static Map<String, Object?> row(DriveRadioSettings? s) => {
+    'region': s?.region,
+    'preset': s?.preset,
+    'slot': s?.slot,
+    'channel': s?.channel,
+  };
+
+  /// For drive files: only the known parts.
+  Map<String, Object?> toJson() => {
+    for (final e in row(this).entries)
+      if (e.value != null) e.key: e.value,
+  };
+
+  /// Reads settings from a database row or a drive file, ignoring anything
+  /// out of range. Null when nothing is known.
+  static DriveRadioSettings? fromJson(Object? json) {
+    if (json is! Map) return null;
+    String? text(Object? v) =>
+        v is String && v.trim().isNotEmpty && v.length <= 40 ? v.trim() : null;
+    final slot = json['slot'];
+    final s = DriveRadioSettings(
+      region: text(json['region']),
+      preset: text(json['preset']),
+      slot: slot is int && slot >= 0 && slot <= 10000 ? slot : null,
+      channel: text(json['channel']),
+    );
+    return s.isEmpty ? null : s;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is DriveRadioSettings &&
+      other.region == region &&
+      other.preset == preset &&
+      other.slot == slot &&
+      other.channel == channel;
+
+  @override
+  int get hashCode => Object.hash(region, preset, slot, channel);
 }
 
 /// One packet heard during a drive. The position is always the phone's,

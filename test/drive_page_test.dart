@@ -261,11 +261,19 @@ void main() {
       final log = BastionDriveLog();
       await log.load(factory: databaseFactoryFfi, path: path);
       expect(log.trips.single.name, 'Old drive');
-      final trip = await log.start(42, now: now);
+      const settings = DriveRadioSettings(
+        region: 'US',
+        preset: 'LongFast',
+        slot: 20,
+        channel: 'Hikers',
+      );
+      final trip = await log.start(42, now: now, settings: settings);
       expect(await log.addFix(fix(35.2, -80.8)), isTrue);
       final reopened = BastionDriveLog();
       await reopened.load(factory: databaseFactoryFfi, path: path);
       expect(reopened.pointsOf(trip.id), hasLength(1));
+      expect(reopened.trips.first.settings, isNull);
+      expect(reopened.trips.last.settings, settings);
     });
   });
 
@@ -308,6 +316,44 @@ void main() {
       );
       await tester.pump();
     }
+
+    testWidgets('saved drives show their radio settings and filter by them', (
+      tester,
+    ) async {
+      final log = await loaded();
+      const longFast = DriveRadioSettings(
+        region: 'US',
+        preset: 'LongFast',
+        slot: 20,
+        channel: 'Hikers',
+      );
+      const mediumFast = DriveRadioSettings(region: 'US', preset: 'MediumFast');
+      await log.start(42, name: 'Morning', now: now, settings: longFast);
+      await log.stop(now: now.add(const Duration(minutes: 5)));
+      await log.start(
+        42,
+        name: 'Evening',
+        now: now.add(const Duration(hours: 8)),
+        settings: mediumFast,
+      );
+      await log.stop(now: now.add(const Duration(hours: 9)));
+      await show(tester, log);
+      const longLabel = 'US · LongFast · slot 20 · Hikers';
+      expect(find.text(longLabel), findsOneWidget);
+      expect(find.textContaining('Hikers', findRichText: true), findsWidgets);
+      expect(find.text('Morning'), findsOneWidget);
+      expect(find.text('Evening'), findsWidgets);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, longLabel));
+      await tester.pump();
+      expect(find.text('Morning'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Evening'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('drive-filter-all')));
+      await tester.pump();
+      expect(find.widgetWithText(ListTile, 'Evening'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('Start needs a radio; saved drives are listed newest first', (
       tester,

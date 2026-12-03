@@ -778,7 +778,11 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
         notifyListeners();
         throw StateError(problem);
       }
-      await BastionDriveLog.instance.start(_localNodeNum!, name: tripName);
+      await BastionDriveLog.instance.start(
+        _localNodeNum!,
+        name: tripName,
+        settings: driveSettings,
+      );
       try {
         _coverageLocation = _location.watch(background: true).listen(
           (fix) {

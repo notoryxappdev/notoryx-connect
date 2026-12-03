@@ -105,6 +105,9 @@ class _DrivePageState extends State<DrivePage> {
   int? _shown;
   DrivePoint? _followed;
 
+  /// Saved drives shown: those on these settings, or all when null.
+  String? _settingsFilter;
+
   BastionDriveLog get log => widget.log ?? BastionDriveLog.instance;
   AppLocalizations get l => AppLocalizations.of(context);
 

@@ -277,6 +277,7 @@ class DriveExport {
           'name': trip.name,
           'started': trip.started.toUtc().toIso8601String(),
           'ended': trip.ended?.toUtc().toIso8601String(),
+          if (trip.settings case final settings?) 'settings': settings.toJson(),
         },
         'points': [
           for (final p in points)
@@ -319,6 +320,7 @@ class DriveFile {
     this.ended,
     required this.points,
     required this.samples,
+    this.settings,
   });
 
   static const format = 'notoryx-drive';
@@ -327,6 +329,9 @@ class DriveFile {
   final String name;
   final DateTime started;
   final DateTime? ended;
+
+  /// The radio settings the drive was recorded on, if the file says.
+  final DriveRadioSettings? settings;
 
   /// Trip id 0: the real id is given when the drive is saved.
   final List<DrivePoint> points;

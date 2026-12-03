@@ -189,6 +189,29 @@ void main() {
       },
     );
 
+    test('the radio settings travel with the drive file', () async {
+      final log = BastionDriveLog();
+      await log.load(useDatabase: false);
+      const settings = DriveRadioSettings(region: 'EU_868', preset: 'LongFast');
+      final trip = await log.start(42, now: now, settings: settings);
+      await log.addFix(fix(35.2, -80.8));
+      await log.stop(now: now.add(const Duration(minutes: 1)));
+      final file = DriveFile.parse(
+        DriveExport.of(log, trip, trimMeters: 0).driveFile(now: now),
+      );
+      expect(file.settings, settings);
+      final target = BastionDriveLog();
+      await target.load(useDatabase: false);
+      final copy = await target.importTrip(
+        name: file.name,
+        started: file.started,
+        points: file.points,
+        samples: file.samples,
+        settings: file.settings,
+      );
+      expect(copy.settings, settings);
+    });
+
     test('a newer version is refused', () {
       final text = jsonEncode({
         'format': DriveFile.format,

@@ -141,6 +141,38 @@ void main() {
       expect(log.recording, isTrue);
     });
 
+    test('a drive keeps the radio settings it was recorded on', () async {
+      final log = BastionDriveLog();
+      await log.load(useDatabase: false);
+      const longFast = DriveRadioSettings(region: 'US', preset: 'LongFast', slot: 20, channel: 'LongFast');
+      final trip = await log.start(42, now: now, settings: longFast);
+      expect(trip.settings, longFast);
+      await log.renameTrip(trip.id, 'Ridge road');
+      await log.stop(now: now.add(const Duration(minutes: 5)));
+      expect(log.trips.single.settings, longFast);
+    });
+
+    test('a paused drive resumes on the same settings, new settings start a new drive', () async {
+      final log = BastionDriveLog();
+      await log.load(useDatabase: false);
+      const longFast = DriveRadioSettings(region: 'US', preset: 'LongFast', slot: 20);
+      const mediumFast = DriveRadioSettings(region: 'US', preset: 'MediumFast', slot: 45);
+      final first = await log.start(42, now: now, settings: longFast);
+      log.pause();
+      expect((await log.start(42, now: now, settings: longFast)).id, first.id);
+      log.pause();
+      final second = await log.start(42, now: now.add(const Duration(minutes: 3)), settings: mediumFast);
+      expect(second.id, isNot(first.id));
+      expect(second.settings, mediumFast);
+      expect(log.trips.firstWhere((t) => t.id == first.id).ended, isNotNull);
+    });
+
+    test('settings read from a file ignore damaged parts', () {
+      expect(DriveRadioSettings.fromJson({'region': 'EU_868', 'slot': -1, 'preset': 7}), const DriveRadioSettings(region: 'EU_868'));
+      expect(DriveRadioSettings.fromJson({'slot': 'x'}), isNull);
+      expect(DriveRadioSettings.fromJson('US'), isNull);
+    });
+
     test('stop finishes a paused drive', () async {
       final log = await started();
       log.pause();

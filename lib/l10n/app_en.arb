@@ -5496,6 +5496,17 @@
       }
     }
   },
+  "drvSettingsUnknown": "Radio settings not recorded",
+  "drvSlot": "slot {slot}",
+  "@drvSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "drvSettingsAll": "All settings",
+  "drvSettingsFilter": "Show drives recorded on",
   "drvSaved": "Saved drives",
   "drvEmpty": "No saved drives yet.",
   "drvShowOnMap": "Show on map",
