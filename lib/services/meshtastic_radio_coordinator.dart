@@ -18,6 +18,7 @@ import '../generated/meshtastic/module_config.pb.dart';
 import '../generated/meshtastic/portnums.pbenum.dart';
 import '../generated/meshtastic/telemetry.pb.dart';
 import 'bastion_inbound_traces.dart';
+import 'bastion_trace_history.dart';
 import 'bastion_local_names.dart';
 import 'bastion_identity_key.dart';
 import 'bastion_admin_packet_codec.dart';
@@ -602,6 +603,9 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
 
   /// Traceroutes other nodes ran to this radio.
   final BastionInboundTraces inboundTraces = BastionInboundTraces();
+
+  /// Traceroutes this radio ran, for comparing a route over time.
+  final BastionTraceHistory traceHistory = BastionTraceHistory();
   StreamSubscription<List<MeshtasticNode>>? _nodeSubscription;
   StreamSubscription<MeshtasticNode>? _nodeVaultSubscription;
   StreamSubscription<void>? _messageSubscription;
@@ -2338,9 +2342,21 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
       throw StateError('Radio must be ready and idle to run a traceroute.');
     }
     final result = traceroute.trace(nodeNum);
+    final at = DateTime.now();
+    final clock = Stopwatch()..start();
     notifyListeners();
     try {
-      return await result;
+      final route = await result;
+      unawaited(traceHistory.add(PastTrace(
+        destination: nodeNum,
+        at: at,
+        result: route,
+        roundTrip: clock.elapsed,
+      )));
+      return route;
+    } on MeshtasticTracerouteException {
+      unawaited(traceHistory.add(PastTrace(destination: nodeNum, at: at)));
+      rethrow;
     } finally {
       notifyListeners();
     }
@@ -2475,6 +2491,7 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
   /// Asks for notification permission while the app is on screen (iOS).
   Future<void> prepareAlerts() async {
     unawaited(inboundTraces.load());
+    unawaited(traceHistory.load());
     final alerts = _alerts;
     if (alerts is! BastionLocalMessageAlerts) return;
     alerts.listenForReplies(

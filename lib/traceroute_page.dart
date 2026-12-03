@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import 'l10n/generated/app_localizations.dart';
 
@@ -164,11 +166,69 @@ class _TraceroutePageState extends State<TraceroutePage> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TraceCardPage(card: card)));
   }
 
+  /// Earlier traces to [target], newest first, marking where the route
+  /// changed from the trace before it.
+  List<Widget> _history(BuildContext context, int target) {
+    final l = AppLocalizations.of(context);
+    final traces = widget.radio.traceHistory.to(target);
+    if (traces.isEmpty) return const [];
+    final answered = traces.where((t) => t.answered).length;
+    final when = DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag()).add_Hm();
+    return [
+      const SizedBox(height: 24),
+      Row(children: [
+        Expanded(child: Text(l.trcHistTitle, style: Theme.of(context).textTheme.titleMedium)),
+        TextButton(
+          key: const ValueKey('trace-history-clear'),
+          onPressed: _running ? null : () => widget.radio.traceHistory.clear(target),
+          child: Text(l.trcHistClear),
+        ),
+      ]),
+      Text(l.trcHistAnswered(answered, traces.length)),
+      const SizedBox(height: 4),
+      for (var i = 0; i < traces.length; i++)
+        Builder(builder: (context) {
+          final t = traces[i];
+          final older = traces.skip(i + 1).where((o) => o.answered).firstOrNull;
+          final changed = t.answered && older != null && !listEquals(t.relays, older.relays);
+          final result = t.result;
+          final summary = result == null
+              ? l.trcHistNoAnswer
+              : [
+                  result.intermediateHops == 0 ? l.trcDirect : l.trcRelays(result.intermediateHops),
+                  if (t.roundTrip case final rt?) l.trcHistSeconds((rt.inMilliseconds / 1000).toStringAsFixed(1)),
+                  if (changed) l.trcHistChanged,
+                ].join(' • ');
+          final via = t.relays.isEmpty ? null : t.relays.map(_name).join(' → ');
+          return Card(
+            key: ValueKey('trace-history-$i'),
+            child: ListTile(
+              leading: Icon(
+                result == null ? Icons.portable_wifi_off : changed ? Icons.alt_route : Icons.route,
+                color: result == null ? Theme.of(context).colorScheme.error : null,
+              ),
+              title: Text(summary),
+              subtitle: Text([when.format(t.at), ?via].join('\n')),
+              onTap: result == null || _running
+                  ? null
+                  : () => setState(() {
+                        _result = result;
+                        _sentAt = t.at;
+                        _roundTrip = t.roundTrip;
+                        _error = null;
+                        _hopsStripped = 0;
+                      }),
+            ),
+          );
+        }),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(AppLocalizations.of(context).trcTitle)),
         body: AnimatedBuilder(
-          animation: widget.radio,
+          animation: Listenable.merge([widget.radio, widget.radio.traceHistory]),
           builder: (context, _) {
             final l = AppLocalizations.of(context);
             final local = widget.radio.localNodeNum;
@@ -281,6 +341,7 @@ class _TraceroutePageState extends State<TraceroutePage> {
                       )),
                   ],
                 ],
+                if (target != null) ..._history(context, target),
               ],
             );
           },
