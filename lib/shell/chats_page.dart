@@ -239,7 +239,7 @@ class _ChatsPageState extends State<BastionChatsPage> {
           );
           final scheme = Theme.of(context).colorScheme;
           return ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: const EdgeInsets.only(bottom: 24).safeBottom(context),
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),

@@ -97,7 +97,7 @@ class AutomationsPage extends StatelessWidget {
         builder: (context, _) {
           final settings = engine.settings;
           return ListView(
-            padding: NxSpace.page.copyWith(bottom: 96),
+            padding: NxSpace.page.copyWith(bottom: 96).safeBottom(context),
             children: [
               NxPageHeader(title: l.auTitle, subtitle: l.auSubtitle),
               if (engine.storageProblem)

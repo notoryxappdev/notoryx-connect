@@ -4,6 +4,7 @@ import 'l10n/generated/app_localizations.dart';
 import 'services/local_mesh_discovery_plan.dart';
 import 'services/local_mesh_discovery_observation.dart';
 import 'services/meshtastic_radio_coordinator.dart';
+import 'theme/notoryx_tokens.dart';
 
 /// Read-only discovery planning. Does not connect, transmit or change radio settings.
 class LocalMeshDiscoveryPage extends StatefulWidget {

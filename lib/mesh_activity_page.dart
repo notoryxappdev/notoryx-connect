@@ -62,7 +62,7 @@ class _Stats extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final s = watch.stats();
     String snr(double v) => '${v.toStringAsFixed(1)} dB';
-    return ListView(padding: NxSpace.page, children: [
+    return ListView(padding: NxSpace.page.safeBottom(context), children: [
       Text(l.maRealOnly, style: Theme.of(context).textTheme.bodySmall),
       NxSectionLabel(l.maLastHour),
       if (s.packets == 0)

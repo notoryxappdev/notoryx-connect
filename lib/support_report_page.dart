@@ -97,7 +97,7 @@ class SupportReportPage extends StatelessWidget {
     final mono = Theme.of(context).textTheme.bodySmall?.copyWith(fontFamily: 'JetBrains Mono');
     return Scaffold(
       appBar: AppBar(title: Text(l.supportReportTitle)),
-      body: ListView(padding: NxSpace.page, children: [
+      body: ListView(padding: NxSpace.page.safeBottom(context), children: [
         Text(l.supportReportIntro),
         const SizedBox(height: 12),
         NxBanner(tone: NxTone.info, icon: Icons.lock_outline, message: l.supportReportLeftOut),

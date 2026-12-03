@@ -124,7 +124,7 @@ class _DayReplayPageState extends State<DayReplayPage> {
       body: days == null
           ? const Center(child: CircularProgressIndicator())
           : days.isEmpty
-              ? ListView(padding: NxSpace.page, children: [
+              ? ListView(padding: NxSpace.page.safeBottom(context), children: [
                   NxEmptyState(icon: Icons.history_toggle_off, title: l.drEmptyTitle, detail: l.drEmptyDetail),
                 ])
               : _body(context, l, days),

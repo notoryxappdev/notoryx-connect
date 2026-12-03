@@ -11,6 +11,7 @@ import 'services/app_exit.dart';
 import 'services/bastion_phone_backup.dart';
 import 'services/meshtastic_connection_controller.dart';
 import 'services/meshtastic_radio_coordinator.dart';
+import 'theme/notoryx_tokens.dart';
 
 Future<String> _encrypt((String, String) input) =>
     BastionPhoneBackup.encryption.encrypt(input.$1, input.$2);

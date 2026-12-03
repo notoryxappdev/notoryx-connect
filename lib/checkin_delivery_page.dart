@@ -54,7 +54,7 @@ class CheckInDeliveryPage extends StatelessWidget {
               final points = [for (final p in placed) LatLng(p.$2.latitude!, p.$2.longitude!)];
               final delivered = delivery.values.where((s) => s == BastionDeliveryState.delivered).length;
               final summary = '${record.label}: delivered to $delivered of ${delivery.length}';
-              return ListView(padding: NxSpace.page, children: [
+              return ListView(padding: NxSpace.page.safeBottom(context), children: [
                 NxBanner(
                   tone: delivered == delivery.length ? NxTone.success : NxTone.warning,
                   title: summary,

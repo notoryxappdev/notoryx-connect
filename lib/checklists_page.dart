@@ -78,7 +78,7 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
           final store = widget.store;
           final active = store.activeRuns;
           final done = store.finishedRuns;
-          return ListView(padding: NxSpace.page.copyWith(bottom: 96), children: [
+          return ListView(padding: NxSpace.page.copyWith(bottom: 96).safeBottom(context), children: [
             NxPageHeader(title: l.clTitle, subtitle: l.clSubtitle),
             if (store.storageProblem)
               NxBanner(icon: Icons.warning_amber, tone: NxTone.warning, message: l.clStorageProblem),

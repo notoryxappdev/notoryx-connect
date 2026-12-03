@@ -120,7 +120,7 @@ class _LinkPlannerPageState extends State<LinkPlannerPage> {
     final ready = _from != null && _to != null && _from != _to && !_busy;
     return Scaffold(
       appBar: AppBar(title: Text(l.lpTitle)),
-      body: ListView(padding: NxSpace.page, children: [
+      body: ListView(padding: NxSpace.page.safeBottom(context), children: [
         Text(l.lpIntro,
           style: type.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         if (placed.length < 2)

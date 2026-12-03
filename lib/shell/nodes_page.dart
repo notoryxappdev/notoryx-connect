@@ -155,7 +155,7 @@ class _NodesPage extends StatelessWidget {
               connectedName != null) &&
           (radio.isReady || radio.isReconnecting || radio.busy);
       return ListView(
-        padding: NxSpace.page,
+        padding: NxSpace.page.safeBottom(context),
         children: [
           NxPageHeader(
             title: l.tabNodes,

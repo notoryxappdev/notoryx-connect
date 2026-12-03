@@ -6,6 +6,7 @@ import 'l10n/generated/app_localizations.dart';
 import 'services/bastion_chat_message.dart';
 import 'services/bastion_sentinel.dart';
 import 'theme/notoryx_theme.dart';
+import 'theme/notoryx_tokens.dart';
 
 String sentinelReasonLabel(AppLocalizations l, SentinelReason r) => switch (r) {
   SentinelReason.spam => l.sntReasonSpam,

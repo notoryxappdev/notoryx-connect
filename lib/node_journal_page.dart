@@ -95,7 +95,7 @@ class _NodeJournalPageState extends State<NodeJournalPage> {
               (entry: e, labels: NodeBehaviourClassifier.classify(e, now)),
           ];
           final shown = [for (final r in all) if (_matches(r.entry, r.labels)) r];
-          return ListView(padding: NxSpace.page, children: [
+          return ListView(padding: NxSpace.page.safeBottom(context), children: [
             NxPageHeader(title: l.njTitle, subtitle: l.njSubtitle),
             if (widget.journal.storageProblem)
               Padding(

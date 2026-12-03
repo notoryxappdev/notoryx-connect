@@ -241,7 +241,7 @@ class _DrivePageState extends State<DrivePage> {
               if (!t.running) t,
           ];
           return ListView(
-            padding: NxSpace.page,
+            padding: NxSpace.page.safeBottom(context),
             children: [
               _controls(context, running, units),
               if (shown != null) ...[

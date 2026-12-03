@@ -18,6 +18,7 @@ import '../l10n/generated/app_localizations.dart';
 import 'sarneg.dart';
 import 'secret_clipboard.dart';
 import 'secure_screen.dart';
+import '../theme/notoryx_tokens.dart';
 
 AppLocalizations _t(BuildContext context) => AppLocalizations.of(context);
 

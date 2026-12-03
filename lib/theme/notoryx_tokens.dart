@@ -13,6 +13,17 @@ abstract final class NxSpace {
   static const page = EdgeInsets.fromLTRB(md, sm, md, lg);
 }
 
+/// Lets a list's own padding clear what covers the bottom of the screen.
+///
+/// A scroll view given its own `padding` stops adding the safe area, so its
+/// last lines end up under the phone's navigation bar, or under the floating
+/// tab bar on the main tabs. Use `padding: NxSpace.page.safeBottom(context)`.
+extension NxSafeBottom on EdgeInsets {
+  /// This padding with the bottom inset from [MediaQuery] added.
+  EdgeInsets safeBottom(BuildContext context) =>
+      copyWith(bottom: bottom + MediaQuery.paddingOf(context).bottom);
+}
+
 /// Corner radii, the same steps NOTORYX Core uses. Cards, buttons and
 /// chips take [xs]: squared-off, like a field instrument.
 abstract final class NxRadius {

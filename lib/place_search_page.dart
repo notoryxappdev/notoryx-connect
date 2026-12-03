@@ -79,7 +79,7 @@ class _PlaceSearchPageState extends State<PlaceSearchPage> {
     return Scaffold(
       appBar: AppBar(title: Text(l.psTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(NxSpace.md),
+        padding: const EdgeInsets.all(NxSpace.md).safeBottom(context),
         children: [
           TextField(
             key: const ValueKey('place-query'),

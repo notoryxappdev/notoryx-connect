@@ -179,7 +179,7 @@ class _ConnectionDoctorPageState extends State<ConnectionDoctorPage> {
           final problems = checks.where((c) => c.status == DoctorStatus.problem).length;
           final log = widget.radio.connectionLog.entries;
           return ListView(
-            padding: NxSpace.page,
+            padding: NxSpace.page.safeBottom(context),
             children: [
               NxBanner(
                 tone: _checking

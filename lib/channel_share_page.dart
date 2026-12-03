@@ -13,6 +13,7 @@ import 'services/bastion_nfc.dart';
 import 'services/bastion_team_setup.dart';
 import 'services/meshtastic_channel_url.dart';
 import 'services/meshtastic_radio_coordinator.dart';
+import 'theme/notoryx_tokens.dart';
 
 /// Shows the radio's channels as a Meshtastic QR code and link.
 class ChannelSharePage extends StatefulWidget {

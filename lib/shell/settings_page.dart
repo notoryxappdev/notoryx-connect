@@ -27,7 +27,7 @@ class _SettingsPage extends StatelessWidget {
                       ? l.setOnNoFix
                       : l.setOnSent(sent.toLocal().toString().substring(11, 16)));
       return ListView(
-    padding: NxSpace.page,
+    padding: NxSpace.page.safeBottom(context),
     children: [
       NxPageHeader(title: l.tabSettings,
         subtitle: l.setSubtitle),

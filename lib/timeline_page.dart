@@ -86,7 +86,7 @@ class _TimelinePageState extends State<TimelinePage> {
                 ];
           final shown = filterTimeline(all, kinds: _kinds, query: _search.text);
           return ListView.builder(
-            padding: NxSpace.page,
+            padding: NxSpace.page.safeBottom(context),
             itemCount: shown.length + 1,
             itemBuilder: (context, i) {
               if (i == 0) {

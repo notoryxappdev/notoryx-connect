@@ -38,7 +38,7 @@ class BatteryWatchPage extends StatelessWidget {
             );
           }
           return ListView(
-            padding: NxSpace.page,
+            padding: NxSpace.page.safeBottom(context),
             children: [
               for (final r in rows)
                 Card(
