@@ -42,7 +42,7 @@ def verify(decoded, signature, policy, version):
  fingerprints=re.findall(r'^(?:Signer #\d+|V\d(?:\.\d+)? Signer:) certificate SHA-256 digest: *([0-9a-fA-F:]+)$',signature,re.M)
  fingerprints={f.replace(':','').lower() for f in fingerprints}
  signer_count=re.search(r'^Number of signers: *1$',signature,re.M)
- if not signer_count or fingerprints!={policy['certificateSha256'].lower()}: raise ValueError('Release signing certificate differs from policy')
+ if not signer_count or fingerprints!={policy['certificateSha256'].lower()}: raise ValueError('Release signing certificate differs from policy: found %s' % sorted(fingerprints))
 
 if __name__=='__main__':
  if len(sys.argv)!=3: raise SystemExit('Usage: verify_release_package.py APK APKSIGNER_SIGNATURE_REPORT')
