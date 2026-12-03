@@ -33,31 +33,107 @@ class _TraceroutePageState extends State<TraceroutePage> {
   Object? _error;
   bool _running = false;
 
+  // Last route that worked to each node this session, for the fallback.
+  final Map<int, TracerouteResult> _lastGood = {};
+
+  // When a trace times out, the relays of the last working route are traced
+  // from the far end inward until one answers, to show where the path stops.
+  bool _findingBreak = false;
+  int _hopsStripped = 0;
+  int _pathHops = 0;
+
   Future<void> _run() async {
     final target = _target;
     if (target == null) return;
     setState(() {
       _running = true;
+      _findingBreak = false;
       _result = null;
       _error = null;
+      _hopsStripped = 0;
+      _pathHops = 0;
     });
     final sentAt = DateTime.now();
     final clock = Stopwatch()..start();
     try {
       final result = await widget.radio.traceroute(target);
       clock.stop();
+      _lastGood[target] = result;
+      if (!mounted) return;
+      setState(() {
+        _result = result;
+        _sentAt = sentAt;
+        _roundTrip = clock.elapsed;
+        _running = false;
+      });
+    } on MeshtasticTracerouteException catch (error) {
+      final lastGood = _lastGood[target];
+      if (!mounted) return;
+      if (lastGood == null || lastGood.towards.length < 2) {
+        setState(() {
+          _error = error;
+          _running = false;
+        });
+        return;
+      }
+      await _findWherePathStops(lastGood, error);
+    } catch (error) {
       if (mounted) {
+        setState(() {
+          _error = error;
+          _running = false;
+        });
+      }
+    }
+  }
+
+  /// Traces the relays of the last route that worked, farthest first, and
+  /// shows the first one that still answers. The hops after it are the ones
+  /// that stopped responding.
+  Future<void> _findWherePathStops(
+    TracerouteResult lastGood,
+    Object firstError,
+  ) async {
+    // towards = [relay 1, ..., relay N, destination]
+    final relays = [
+      for (final hop in lastGood.towards.sublist(0, lastGood.towards.length - 1))
+        hop.nodeNum,
+    ].reversed;
+    setState(() {
+      _findingBreak = true;
+      _pathHops = lastGood.towards.length;
+    });
+    for (final relay in relays) {
+      if (!mounted) return;
+      if (!widget.radio.canTraceroute) break;
+      final sentAt = DateTime.now();
+      final clock = Stopwatch()..start();
+      try {
+        final result = await widget.radio.traceroute(relay);
+        clock.stop();
+        if (!mounted) return;
         setState(() {
           _result = result;
           _sentAt = sentAt;
           _roundTrip = clock.elapsed;
+          _hopsStripped = _pathHops - result.towards.length;
+          _findingBreak = false;
+          _running = false;
         });
+        return;
+      } on MeshtasticTracerouteException {
+        continue;
+      } catch (_) {
+        break;
       }
-    } catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _running = false);
     }
+    if (!mounted) return;
+    setState(() {
+      _error = firstError;
+      _hopsStripped = 0;
+      _findingBreak = false;
+      _running = false;
+    });
   }
 
   bool _hasPosition(int num) {
@@ -123,7 +199,9 @@ class _TraceroutePageState extends State<TraceroutePage> {
                   icon: _running
                       ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.route),
-                  label: Text(_running ? l.trcRunning : l.trcRun),
+                  label: Text(_running
+                      ? (_findingBreak ? l.trcFindingBreak : l.trcRunning)
+                      : l.trcRun),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -139,6 +217,14 @@ class _TraceroutePageState extends State<TraceroutePage> {
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: Text(l.trcNoNodes),
+                  ),
+                if (_result != null && _hopsStripped > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: _PartialResultBanner(
+                      hopsStripped: _hopsStripped,
+                      totalHops: _pathHops,
+                    ),
                   ),
                 if (_error != null)
                   Padding(
@@ -200,6 +286,52 @@ class _TraceroutePageState extends State<TraceroutePage> {
           },
         ),
       );
+}
+
+/// Shown when a trace timed out and an earlier route was traced again
+/// relay by relay: the result above is the part of the path that still works.
+class _PartialResultBanner extends StatelessWidget {
+  const _PartialResultBanner({
+    required this.hopsStripped,
+    required this.totalHops,
+  });
+
+  final int hopsStripped;
+  final int totalHops;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: NxPalette.amberBright.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(NxRadius.sm),
+          border: Border.all(color: NxPalette.amberDeep.withValues(alpha: 0.5)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              ExcludeSemantics(
+                child: Icon(Icons.warning_amber_rounded, color: scheme.onSurface, size: 18),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  l.trcPathStops(hopsStripped, totalHops),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A route as one sentence for screen readers: each step with its signal

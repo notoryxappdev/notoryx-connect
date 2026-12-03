@@ -1627,6 +1627,8 @@
   "trcDestination": "Zielknoten",
   "trcRunning": "Verfolge… bis zu 60 s",
   "trcRun": "Route verfolgen",
+  "trcFindingBreak": "Suche, wo der Pfad endet…",
+  "trcPathStops": "Keine Antwort vom Knoten, daher wurde die letzte Route Relais für Relais verfolgt. {hops, plural, =1{Der letzte von {total} Sprüngen hat nicht geantwortet.} other{Die letzten {hops} von {total} Sprüngen haben nicht geantwortet.}} Oben steht der Teil, der noch funktioniert.",
   "trcHelp": "Die Firmware begrenzt, wie oft Routen verfolgt werden können. Jede Verfolgung belegt Sendezeit auf jedem Relais, also nicht schnell wiederholen.",
   "trcConnectFirst": "Verbinde ein Funkgerät und warte auf READY.",
   "trcNoNodes": "Noch keine anderen Knoten empfangen.",

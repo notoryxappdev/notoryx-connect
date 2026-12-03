@@ -1627,6 +1627,8 @@
   "trcDestination": "Nœud de destination",
   "trcRunning": "Traçage… jusqu'à 60 s",
   "trcRun": "Lancer le traceroute",
+  "trcFindingBreak": "Recherche de l’endroit où le chemin s’arrête…",
+  "trcPathStops": "Pas de réponse du nœud, sa dernière route a donc été tracée relais par relais. {hops, plural, =1{Le dernier saut sur {total} n’a pas répondu.} other{Les {hops} derniers sauts sur {total} n’ont pas répondu.}} Au dessus, la partie qui fonctionne encore.",
   "trcHelp": "Le firmware limite la fréquence des traceroutes. Chacun utilise du temps d'antenne sur chaque relais : évitez de les répéter trop vite.",
   "trcConnectFirst": "Connectez une radio et attendez READY.",
   "trcNoNodes": "Aucun autre nœud reçu pour l'instant.",

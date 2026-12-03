@@ -4170,6 +4170,18 @@
   "trcDestination": "Destination node",
   "trcRunning": "Tracing… up to 60 s",
   "trcRun": "Run traceroute",
+  "trcFindingBreak": "Finding where the path stops…",
+  "trcPathStops": "No reply from the node, so its last route was traced relay by relay. {hops, plural, =1{The last hop of {total} did not answer.} other{The last {hops} of {total} hops did not answer.}} Above is the part that still works.",
+  "@trcPathStops": {
+    "placeholders": {
+      "hops": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "trcHelp": "Firmware limits how often traceroutes can run. Each one uses airtime on every relay, so avoid repeating them quickly.",
   "trcConnectFirst": "Connect to a radio and wait for READY.",
   "trcNoNodes": "No other nodes heard yet.",

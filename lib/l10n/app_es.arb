@@ -1627,6 +1627,8 @@
   "trcDestination": "Nodo de destino",
   "trcRunning": "Trazando… hasta 60 s",
   "trcRun": "Trazar ruta",
+  "trcFindingBreak": "Buscando dónde se corta la ruta…",
+  "trcPathStops": "El nodo no respondió, así que se trazó su última ruta repetidor por repetidor. {hops, plural, =1{El último salto de {total} no respondió.} other{Los últimos {hops} de {total} saltos no respondieron.}} Arriba está la parte que aún funciona.",
   "trcHelp": "El firmware limita la frecuencia de las trazas. Cada una usa tiempo de aire en cada relé, así que evita repetirlas seguido.",
   "trcConnectFirst": "Conecta una radio y espera a READY.",
   "trcNoNodes": "Aún no se ha oído ningún otro nodo.",
