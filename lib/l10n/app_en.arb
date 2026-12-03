@@ -5518,6 +5518,36 @@
   "drvStatBestSnr": "Best SNR",
   "drvOpacity": "Square opacity",
   "drvRecenter": "Center",
+  "drvSpotTitle": "Test signal here",
+  "drvSpotSub": "Sends one small packet that can't be relayed to a node you pick and waits up to 30 s for its answer. A direct answer proves both radios reach each other from where you are. Works with or without a drive.",
+  "drvSpotNotConnected": "Connect to a radio to test the signal.",
+  "drvSpotNone": "No node heard directly in the last 2 hours.",
+  "drvSpotTwoWay": "{node} answered directly: two-way here.",
+  "@drvSpotTwoWay": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "drvSpotRelayed": "{node} answered through another node.",
+  "@drvSpotRelayed": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "drvSpotNoAnswer": "No answer from {node}.",
+  "@drvSpotNoAnswer": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "drvAutoStart": "Start a drive when the radio connects",
+  "drvAutoStartSub": "Off by default. Needs location access. A drive already open carries on instead.",
   "drvSaved": "Saved drives",
   "drvEmpty": "No saved drives yet.",
   "drvShowOnMap": "Show on map",

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bastion/drive_page.dart';
 import 'package:bastion/generated/meshtastic/mesh.pb.dart' as pb;
 import 'package:bastion/generated/meshtastic/mesh.pbenum.dart'
@@ -204,6 +206,67 @@ void main() {
       async.elapse(const Duration(seconds: 31));
       expect(check.results.single.outcome, DriveCheckOutcome.noAnswer);
       expect(check.waiting, isFalse);
+    });
+  });
+
+  group('test signal here', () {
+    Future<(BastionDriveCheck, List<pb.MeshPacket>)> idle() async {
+      final log = BastionDriveLog();
+      await log.load(useDatabase: false);
+      final sent = <pb.MeshPacket>[];
+      final check = BastionDriveCheck(log: log)
+        ..send = (frame) async =>
+            sent.add(pb.ToRadio.fromBuffer(frame).packet);
+      return (check, sent);
+    }
+
+    test('works without a drive and reports a direct answer', () async {
+      final (check, sent) = await idle();
+      final result = check.checkHere(target, fix(35.2), now: t0);
+      await Future<void>.delayed(Duration.zero);
+      expect(sent.single.to, target);
+      expect(sent.single.hopLimit, 0, reason: 'never relayed');
+      expect(sent.single.wantAck, isTrue);
+      expect(check.waiting, isTrue);
+      check.onPacket(answer(target, sent.single.id));
+      final r = await result;
+      expect(r.outcome, DriveCheckOutcome.twoWay);
+      expect(r.snr, 4.5);
+      expect(check.lastSpot, r);
+      expect(check.results, isEmpty, reason: 'not part of any drive');
+    });
+
+    test('an answer through another node says so', () async {
+      final (check, sent) = await idle();
+      final result = check.checkHere(target, fix(35.2), now: t0);
+      await Future<void>.delayed(Duration.zero);
+      check.onPacket(answer(target, sent.single.id, hopLimit: 2));
+      expect((await result).outcome, DriveCheckOutcome.answeredRelayed);
+    });
+
+    test('no answer in time', () {
+      fakeAsync((async) {
+        late BastionDriveCheck check;
+        idle().then((r) => check = r.$1);
+        async.flushMicrotasks();
+        DriveCheckResult? result;
+        check.checkHere(target, fix(35.2), now: t0).then((r) => result = r);
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 31));
+        expect(result?.outcome, DriveCheckOutcome.noAnswer);
+        expect(check.waiting, isFalse);
+      });
+    });
+
+    test('one at a time, and only with a radio', () async {
+      final (check, _) = await idle();
+      unawaited(check.checkHere(target, fix(35.2), now: t0).then((_) {}, onError: (_) {}));
+      await Future<void>.delayed(Duration.zero);
+      expect(() => check.checkHere(target, fix(35.2)), throwsStateError);
+      check.reset();
+      final (noRadio, _) = await idle();
+      noRadio.send = null;
+      expect(() => noRadio.checkHere(target, fix(35.2)), throwsStateError);
     });
   });
 

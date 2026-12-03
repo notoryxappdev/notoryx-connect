@@ -101,12 +101,17 @@ class BastionDriveCheck extends ChangeNotifier {
   (double, double)? _lastAt;
   DriveCheckPause? _pause;
   final _results = <DriveCheckResult>[];
+  Completer<DriveCheckResult>? _spot;
+  DriveCheckResult? _lastSpot;
   var _nextId = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
 
   bool get enabled => _enabled;
   int? get target => _target;
   bool get waiting => _waiting != null;
   DriveCheckPause? get pause => _pause;
+
+  /// The latest one-off check from [checkHere], if any.
+  DriveCheckResult? get lastSpot => _lastSpot;
 
   /// Checks on the running drive, oldest first.
   List<DriveCheckResult> get results => List.unmodifiable(_results);
@@ -150,6 +155,67 @@ class BastionDriveCheck extends ChangeNotifier {
     _timeout?.cancel();
     _timeout = null;
     _waiting = null;
+    final spot = _spot;
+    _spot = null;
+    if (spot != null && !spot.isCompleted)
+      spot.completeError(StateError('The check was cancelled.'));
+  }
+
+  /// The frame for one check to [node]: direct only (hop limit 0), asking
+  /// for an acknowledgement.
+  Uint8List _frame(int node, int id) => pb.ToRadio(
+    packet: pb.MeshPacket(
+      to: node,
+      channel: channel,
+      id: id,
+      wantAck: true,
+      hopLimit: 0,
+      decoded: pb.Data(
+        portnum: PortNum.PRIVATE_APP,
+        payload: utf8.encode('check'),
+      ),
+    ),
+  ).writeToBuffer();
+
+  int _newId() {
+    final id = _nextId = (_nextId + 1) & 0x7fffffff;
+    return id == 0 ? 1 : id;
+  }
+
+  /// One check right now from [fix] to [node], with or without a drive and
+  /// without the drive limits. Completes with the outcome once the node
+  /// answers or [ackTimeout] passes. Throws [StateError] while another
+  /// check waits or when there is no radio to send with.
+  Future<DriveCheckResult> checkHere(
+    int node,
+    PhoneFix fix, {
+    DateTime? now,
+  }) async {
+    final sender = send;
+    if (sender == null) throw StateError('Connect to a radio first.');
+    if (_waiting != null) throw StateError('A check is already waiting.');
+    final id = _newId();
+    final spot = _spot = Completer<DriveCheckResult>();
+    _waiting = (
+      id: id,
+      node: node,
+      time: now ?? DateTime.now(),
+      lat: fix.latitude,
+      lon: fix.longitude,
+    );
+    _timeout = Timer(ackTimeout, () => _finish(DriveCheckOutcome.noAnswer));
+    notifyListeners();
+    try {
+      await sender(_frame(node, id));
+    } catch (_) {
+      _timeout?.cancel();
+      _timeout = null;
+      _waiting = null;
+      _spot = null;
+      notifyListeners();
+      rethrow;
+    }
+    return spot.future;
   }
 
   /// Called with each phone fix while a drive records. Sends a check when
@@ -191,25 +257,13 @@ class BastionDriveCheck extends ChangeNotifier {
             minMoveMeters)
       return false;
     if (_knownHere(fix, now)) return false;
-    final id = _nextId = (_nextId + 1) & 0x7fffffff;
-    final frame = pb.ToRadio(
-      packet: pb.MeshPacket(
-        to: node,
-        channel: channel,
-        id: id == 0 ? 1 : id,
-        wantAck: true,
-        hopLimit: 0,
-        decoded: pb.Data(
-          portnum: PortNum.PRIVATE_APP,
-          payload: utf8.encode('check'),
-        ),
-      ),
-    ).writeToBuffer();
+    final id = _newId();
+    final frame = _frame(node!, id);
     _lastSent = now;
     _lastAt = (fix.latitude, fix.longitude);
     _waiting = (
-      id: id == 0 ? 1 : id,
-      node: node!,
+      id: id,
+      node: node,
       time: now,
       lat: fix.latitude,
       lon: fix.longitude,
@@ -277,17 +331,23 @@ class BastionDriveCheck extends ChangeNotifier {
   void _finish(DriveCheckOutcome outcome, {double? snr}) {
     final w = _waiting;
     if (w == null) return;
+    final spot = _spot;
+    _spot = null;
     _cancel();
-    _results.add(
-      DriveCheckResult(
-        node: w.node,
-        time: w.time,
-        latitude: w.lat,
-        longitude: w.lon,
-        outcome: outcome,
-        snr: snr,
-      ),
+    final result = DriveCheckResult(
+      node: w.node,
+      time: w.time,
+      latitude: w.lat,
+      longitude: w.lon,
+      outcome: outcome,
+      snr: snr,
     );
+    if (spot != null) {
+      _lastSpot = result;
+      spot.complete(result);
+    } else {
+      _results.add(result);
+    }
     notifyListeners();
   }
 

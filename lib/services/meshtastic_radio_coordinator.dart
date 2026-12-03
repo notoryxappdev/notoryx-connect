@@ -754,6 +754,54 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
     }
   }
 
+  /// Starts a drive when the radio is ready, if that was turned on and no
+  /// drive is open.
+  Future<void> _autoStartDrive() async {
+    final log = BastionDriveLog.instance;
+    if (!log.autoStart || log.current != null || log.error != null) return;
+    try {
+      await setCoverageRecording(true);
+    } catch (error) {
+      coverageProblem = '$error';
+      notifyListeners();
+    }
+  }
+
+  /// How long ago a node must have been heard directly to be offered for
+  /// "Test signal here".
+  static const spotRecent = Duration(hours: 2);
+
+  /// Nodes heard straight from the radio recently, newest first: the ones
+  /// that can answer a one-off check straight back.
+  List<MeshtasticNode> get spotCandidates {
+    final since = DateTime.now().subtract(spotRecent);
+    return [
+      for (final n in nodes)
+        if (n.num != _localNodeNum &&
+            n.hopsAway == 0 &&
+            !n.viaMqtt &&
+            (n.lastHeard?.isAfter(since) ?? false))
+          n,
+    ]..sort((a, b) => b.lastHeard!.compareTo(a.lastHeard!));
+  }
+
+  /// Sends one check to [node] from where the phone is now and returns how
+  /// it went. Uses the drive's latest position when a drive is recording,
+  /// otherwise asks for one fix.
+  Future<DriveCheckResult> testSignalHere(int node) async {
+    if (!isReady) throw StateError('Connect to a radio first.');
+    var fix = recordingCoverage ? _coverageFix : null;
+    if (fix == null) {
+      final problem = await _location.ensureAccess();
+      if (problem != null) throw StateError(problem);
+      fix = await _location.watch().first.timeout(
+        const Duration(seconds: 30),
+        onTimeout: () => throw StateError('No location fix.'),
+      );
+    }
+    return driveCheck.checkHere(node, fix);
+  }
+
   /// Starts or stops a drive: every RF packet heard is saved with the
   /// phone's position. [tripName] names a new drive. Starting with this
   /// radio's drive paused carries that drive on instead.
@@ -1672,6 +1720,7 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
       if (nodeNum != null && nodeNum != 0) {
         _startFieldAlerts(nodeNum);
         unawaited(_resumeDrive(nodeNum));
+        unawaited(_autoStartDrive());
       }
 
       _nodes = nodeDatabase.nodes;

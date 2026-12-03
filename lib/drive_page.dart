@@ -106,6 +106,9 @@ class _DrivePageState extends State<DrivePage> {
   int? _shown;
   DrivePoint? _followed;
 
+  /// The node picked for "Test signal here".
+  int? _spotNode;
+
   /// Saved drives shown: those on these settings, or all when null.
   String? _settingsFilter;
 
@@ -289,7 +292,17 @@ class _DrivePageState extends State<DrivePage> {
                 ],
               ],
               const SizedBox(height: NxSpace.sm),
+              _spotCard(context),
+              const SizedBox(height: NxSpace.sm),
               _alertSetting(context),
+              SwitchListTile(
+                key: const ValueKey('drive-auto-start'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.drvAutoStart),
+                subtitle: Text(l.drvAutoStartSub),
+                value: log.autoStart,
+                onChanged: (v) => unawaited(log.setAutoStart(v)),
+              ),
               NxSectionLabel(
                 l.drvSaved,
                 trailing: TextButton.icon(
@@ -865,6 +878,96 @@ class _DrivePageState extends State<DrivePage> {
         ),
       ),
     );
+  }
+
+  Future<void> _testSpot(int node) =>
+      _run(() => widget.radio.testSignalHere(node));
+
+  /// One check from where the phone is now, with or without a drive.
+  Widget _spotCard(BuildContext context) {
+    final radio = widget.radio;
+    final check = radio.driveCheck;
+    final candidates = radio.isReady
+        ? [for (final n in radio.spotCandidates) n.num]
+        : const <int>[];
+    final node = candidates.contains(_spotNode)
+        ? _spotNode
+        : candidates.firstOrNull;
+    final last = check.lastSpot;
+    return Card(
+      key: const ValueKey('drive-spot'),
+      child: Padding(
+        padding: const EdgeInsets.all(NxSpace.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l.drvSpotTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: NxSpace.xs),
+            Text(l.drvSpotSub),
+            const SizedBox(height: NxSpace.sm),
+            if (!radio.isReady)
+              Text(l.drvSpotNotConnected)
+            else if (candidates.isEmpty)
+              Text(l.drvSpotNone)
+            else ...[
+              DropdownButtonFormField<int>(
+                key: const ValueKey('drive-spot-node'),
+                initialValue: node,
+                decoration: InputDecoration(labelText: l.drvCheckTarget),
+                items: [
+                  for (final n in candidates)
+                    DropdownMenuItem(value: n, child: Text(radio.nodeName(n))),
+                ],
+                onChanged: (v) => setState(() => _spotNode = v),
+              ),
+              const SizedBox(height: NxSpace.xs),
+              FilledButton.tonalIcon(
+                key: const ValueKey('drive-spot-test'),
+                onPressed: _busy || check.waiting || node == null
+                    ? null
+                    : () => _testSpot(node),
+                icon: const Icon(Icons.network_check),
+                label: Text(l.drvSpotTitle),
+              ),
+            ],
+            if (check.waiting || last != null) ...[
+              const SizedBox(height: NxSpace.xs),
+              Semantics(
+                liveRegion: true,
+                child: Row(
+                  children: [
+                    if (!check.waiting && last != null) ...[
+                      Icon(_checkIcon(last.outcome), size: 20),
+                      const SizedBox(width: NxSpace.xs),
+                    ],
+                    Expanded(
+                      child: Text(
+                        check.waiting || last == null
+                            ? l.drvCheckWaiting
+                            : _spotText(last),
+                        key: const ValueKey('drive-spot-result'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _spotText(DriveCheckResult r) {
+    final name = widget.radio.nodeName(r.node);
+    return switch (r.outcome) {
+      DriveCheckOutcome.twoWay => l.drvSpotTwoWay(name),
+      DriveCheckOutcome.answeredRelayed => l.drvSpotRelayed(name),
+      DriveCheckOutcome.noAnswer => l.drvSpotNoAnswer(name),
+    };
   }
 
   Widget _exportCard(BuildContext context, DriveTrip trip) => Card(

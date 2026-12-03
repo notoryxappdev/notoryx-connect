@@ -414,6 +414,21 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('Test signal here needs a radio; auto start is off and can be turned on', (
+      tester,
+    ) async {
+      final log = await loaded();
+      await show(tester, log);
+      expect(find.text('Test signal here'), findsOneWidget);
+      expect(find.byKey(const ValueKey('drive-spot-test')), findsNothing);
+      final auto = find.byKey(const ValueKey('drive-auto-start'));
+      expect(tester.widget<SwitchListTile>(auto).value, isFalse);
+      await tester.tap(auto);
+      await tester.pump();
+      expect(log.autoStart, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a paused drive says so and offers Resume and Finish', (
       tester,
     ) async {

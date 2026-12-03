@@ -566,6 +566,7 @@ class BastionDriveLog extends ChangeNotifier {
   static const _oldLogPref = 'bastion.field_log.v1';
   static const _alertPref = 'bastion.drive.new_node_alert';
   static const _opacityPref = 'bastion.drive.square_opacity';
+  static const _autoStartPref = 'bastion.drive.auto_start';
 
   DriveLogStore _store;
   final _trips = <DriveTrip>[];
@@ -623,6 +624,17 @@ class BastionDriveLog extends ChangeNotifier {
   double _opacity = 1;
 
   static const minSquareOpacity = 0.1;
+
+  /// Whether a drive starts by itself when a radio connects. Off unless
+  /// turned on.
+  bool get autoStart => _autoStart;
+  bool _autoStart = false;
+
+  Future<void> setAutoStart(bool on) async {
+    _autoStart = on;
+    notifyListeners();
+    await SharedPreferencesAsync().setBool(_autoStartPref, on);
+  }
 
   /// Sets [squareOpacity]; [save] keeps it for next time.
   Future<void> setSquareOpacity(double value, {bool save = true}) async {
@@ -699,6 +711,8 @@ class BastionDriveLog extends ChangeNotifier {
       _opacity = ((await SharedPreferencesAsync().getDouble(_opacityPref)) ?? 1)
           .clamp(minSquareOpacity, 1)
           .toDouble();
+      _autoStart =
+          await SharedPreferencesAsync().getBool(_autoStartPref) ?? false;
       // A drive left running by a crash or a killed app waits, paused, for
       // its radio if it was active recently; any other open drive ends at
       // its last reading.

@@ -185,6 +185,16 @@ void main() {
       expect(again.squareOpacity, 0.5);
     });
 
+    test('auto start is off unless turned on, and remembered', () async {
+      final log = BastionDriveLog();
+      await log.load(useDatabase: false);
+      expect(log.autoStart, isFalse);
+      await log.setAutoStart(true);
+      final again = BastionDriveLog();
+      await again.load(useDatabase: false);
+      expect(again.autoStart, isTrue);
+    });
+
     test('stop finishes a paused drive', () async {
       final log = await started();
       log.pause();
