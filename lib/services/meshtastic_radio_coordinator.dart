@@ -721,16 +721,52 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
   PhoneFix? get coverageFix => _coverageFix;
   bool get recordingCoverage => BastionDriveLog.instance.recording;
 
+  /// Whether a drive is open but paused, waiting for its radio.
+  bool get drivePaused => BastionDriveLog.instance.paused;
+
+  /// Pauses a recording drive instead of ending it, so a dropped link or a
+  /// lost GPS doesn't throw the drive away, and says so with an alert.
+  Future<void> _pauseDrive(String body) async {
+    await _coverageLocation?.cancel();
+    _coverageLocation = null;
+    _coverageFix = null;
+    final log = BastionDriveLog.instance;
+    if (!log.recording) return;
+    driveCheck.reset();
+    log.pause();
+    notifyListeners();
+    unawaited(
+      _alerts.showFieldAlert(
+        BastionFieldAlert(BastionAlertKind.drivePaused, 0, BastionText.l.drvPausedTitle, body),
+      ),
+    );
+  }
+
+  /// Carries on a paused drive once its radio is ready again.
+  Future<void> _resumeDrive(int localNode) async {
+    final log = BastionDriveLog.instance;
+    if (!log.paused || log.current?.radio != localNode) return;
+    try {
+      await setCoverageRecording(true);
+    } catch (error) {
+      coverageProblem = '$error';
+      notifyListeners();
+    }
+  }
+
   /// Starts or stops a drive: every RF packet heard is saved with the
-  /// phone's position. [tripName] names a new drive.
+  /// phone's position. [tripName] names a new drive. Starting with this
+  /// radio's drive paused carries that drive on instead.
   Future<void> setCoverageRecording(bool enabled, {String? tripName}) async {
     await _coverageLocation?.cancel();
     _coverageLocation = null;
     _coverageFix = null;
-    await BastionDriveLog.instance.stop();
     driveCheck.reset();
     coverageProblem = null;
-    if (enabled) {
+    if (!enabled) {
+      await BastionDriveLog.instance.stop();
+    } else {
+      BastionDriveLog.instance.pause();
       final session = _session;
       if (!isReady || _localNodeNum == null)
         throw StateError('Connect to a radio first.');
@@ -759,17 +795,15 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
             );
           },
           onError: (Object error) {
-            unawaited(BastionDriveLog.instance.stop());
             coverageProblem = 'Location stopped: $error';
-            notifyListeners();
+            unawaited(_pauseDrive(BastionText.l.drvPausedLocation));
           },
           onDone: () {
-            unawaited(BastionDriveLog.instance.stop());
-            notifyListeners();
+            unawaited(_pauseDrive(BastionText.l.drvPausedLocation));
           },
         );
       } catch (error) {
-        await BastionDriveLog.instance.stop();
+        BastionDriveLog.instance.pause();
         coverageProblem = 'Location could not start: $error';
         notifyListeners();
         rethrow;

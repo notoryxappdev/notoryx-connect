@@ -299,7 +299,39 @@ class _DrivePageState extends State<DrivePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (running != null) ...[
+            if (running != null && log.paused) ...[
+              Semantics(
+                liveRegion: true,
+                child: Row(
+                  children: [
+                    const Icon(Icons.pause_circle_outline, size: 20),
+                    const SizedBox(width: NxSpace.xs),
+                    Expanded(
+                      child: Text(
+                        l.drvPausedName(running.name),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: NxSpace.xs),
+              Text(l.drvPausedBanner),
+              const SizedBox(height: NxSpace.sm),
+              FilledButton.icon(
+                key: const ValueKey('drive-resume'),
+                onPressed: _busy || !radio.isReady ? null : _resume,
+                icon: const Icon(Icons.play_arrow),
+                label: Text(l.drvResume),
+              ),
+              const SizedBox(height: NxSpace.xs),
+              OutlinedButton.icon(
+                key: const ValueKey('drive-finish'),
+                onPressed: _busy ? null : _stop,
+                icon: const Icon(Icons.stop),
+                label: Text(l.drvFinish),
+              ),
+            ] else if (running != null) ...[
               Semantics(
                 liveRegion: true,
                 child: Row(

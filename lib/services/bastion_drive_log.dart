@@ -674,11 +674,40 @@ class BastionDriveLog extends ChangeNotifier {
     await prefs.setBool(_importedPref, true);
   }
 
-  /// Starts a new trip for [radio]. Does nothing if one is running.
+  /// When [trip] last recorded anything: its newest reading or trail point.
+  DateTime _lastActivity(DriveTrip trip) {
+    var last = trip.started;
+    for (final s in _samples) {
+      if (s.trip == trip.id && s.time.isAfter(last)) last = s.time;
+    }
+    for (final p in _points) {
+      if (p.trip == trip.id && p.time.isAfter(last)) last = p.time;
+    }
+    return last;
+  }
+
+  /// Starts a new trip for [radio]. Does nothing if one is recording. A
+  /// paused trip of the same radio resumes; one of another radio ends first.
   Future<DriveTrip> start(int radio, {String? name, DateTime? now}) async {
     if (error != null) throw StateError(error!);
-    final running = current;
-    if (running != null) return running;
+    final open = current;
+    if (open != null) {
+      if (!_paused) return open;
+      if (open.radio == radio) {
+        _paused = false;
+        _radio = radio;
+        _lastLogged.clear();
+        _tripNodes
+          ..clear()
+          ..addAll(_samples.where((s) => s.trip == open.id).map((s) => s.from));
+        _earlierNodes
+          ..clear()
+          ..addAll(_samples.where((s) => s.trip != open.id).map((s) => s.from));
+        notifyListeners();
+        return open;
+      }
+      await stop(now: now);
+    }
     final at = (now ?? DateTime.now()).toUtc();
     final label = name?.trim().isNotEmpty == true
         ? name!.trim()
@@ -697,10 +726,21 @@ class BastionDriveLog extends ChangeNotifier {
     return trip;
   }
 
-  /// Ends the running trip, if any.
+  /// Stops saving readings but keeps the trip open, so [start] with the
+  /// same radio carries on with it. Used when the radio link drops.
+  void pause() {
+    if (current == null || _paused) return;
+    _paused = true;
+    _radio = null;
+    _lastLogged.clear();
+    notifyListeners();
+  }
+
+  /// Ends the open trip, if any, recording or paused.
   Future<void> stop({DateTime? now}) async {
     final running = current;
     _radio = null;
+    _paused = false;
     _lastLogged.clear();
     if (running == null) return;
     final at = (now ?? DateTime.now()).toUtc();

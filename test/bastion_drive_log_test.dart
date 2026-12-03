@@ -219,7 +219,27 @@ void main() {
     setUp(() async => dir = await Directory.systemTemp.createTemp('drives'));
     tearDown(() => dir.delete(recursive: true));
 
-    test('trips and samples survive a restart; a drive left running is closed', () async {
+    test('a drive cut off by a closed app resumes when reopened soon after', () async {
+      final path = '${dir.path}/drives.db';
+      final log = BastionDriveLog();
+      await log.load(factory: databaseFactoryFfi, path: path);
+      await log.start(42, name: 'Ridge road', now: now);
+      await log.observe(packet(), fix(), now);
+      // No stop: the app was killed mid-drive.
+
+      final reopened = BastionDriveLog();
+      await reopened.load(factory: databaseFactoryFfi, path: path, now: now.add(const Duration(minutes: 20)));
+      expect((reopened.paused, reopened.recording), (true, false));
+      expect(reopened.current!.name, 'Ridge road');
+
+      await reopened.start(42, now: now.add(const Duration(minutes: 21)));
+      expect(reopened.recording, isTrue);
+      expect(reopened.trips, hasLength(1));
+      expect(await reopened.observe(packet(id: 9, from: 0x66), fix(), now), isTrue);
+      expect(reopened.samples, hasLength(2));
+    });
+
+    test('trips and samples survive a restart; an old drive left running is closed', () async {
       final path = '${dir.path}/drives.db';
       final log = BastionDriveLog();
       await log.load(factory: databaseFactoryFfi, path: path);
@@ -229,8 +249,9 @@ void main() {
       // No stop: the app was killed mid-drive.
 
       final reopened = BastionDriveLog();
-      await reopened.load(factory: databaseFactoryFfi, path: path);
+      await reopened.load(factory: databaseFactoryFfi, path: path, now: now.add(const Duration(hours: 7)));
       expect(reopened.recording, isFalse);
+      expect(reopened.paused, isFalse);
       expect(reopened.trips.single.name, 'Ridge road');
       expect(reopened.trips.single.ended, now.add(const Duration(seconds: 5)));
       expect(reopened.samples.map((s) => s.hops), [HopClass.direct, HopClass.unknown]);
