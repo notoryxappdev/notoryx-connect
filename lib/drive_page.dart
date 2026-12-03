@@ -241,9 +241,17 @@ class _DrivePageState extends State<DrivePage> {
           final units = BastionPreferences.instance.units;
           final running = log.current;
           final shown = _trip;
-          final saved = [
+          final finished = [
             for (final t in log.trips.reversed)
               if (!t.running) t,
+          ];
+          final kinds = {for (final t in finished) _settingsText(t.settings)};
+          final filter = kinds.contains(_settingsFilter)
+              ? _settingsFilter
+              : null;
+          final saved = [
+            for (final t in finished)
+              if (filter == null || _settingsText(t.settings) == filter) t,
           ];
           return ListView(
             padding: NxSpace.page.safeBottom(context),
@@ -274,6 +282,7 @@ class _DrivePageState extends State<DrivePage> {
                   label: Text(l.drvImport),
                 ),
               ),
+              if (kinds.length > 1) _settingsChips(kinds, filter),
               if (saved.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(NxSpace.sm),

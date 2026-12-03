@@ -319,7 +319,12 @@ class DriveSummary {
 abstract interface class DriveLogStore {
   Future<List<DriveTrip>> trips();
   Future<List<DriveSample>> samples();
-  Future<int> addTrip(String name, DateTime started, int? radio);
+  Future<int> addTrip(
+    String name,
+    DateTime started,
+    int? radio, {
+    DriveRadioSettings? settings,
+  });
   Future<void> endTrip(int id, DateTime ended);
   Future<void> addSamples(List<DriveSample> samples);
   Future<void> deleteTrip(int id);
@@ -341,9 +346,22 @@ class MemoryDriveLogStore implements DriveLogStore {
   @override
   Future<List<DriveSample>> samples() async => List.of(_samples);
   @override
-  Future<int> addTrip(String name, DateTime started, int? radio) async {
+  Future<int> addTrip(
+    String name,
+    DateTime started,
+    int? radio, {
+    DriveRadioSettings? settings,
+  }) async {
     final id = _next++;
-    _trips.add(DriveTrip(id: id, name: name, started: started, radio: radio));
+    _trips.add(
+      DriveTrip(
+        id: id,
+        name: name,
+        started: started,
+        radio: radio,
+        settings: settings,
+      ),
+    );
     return id;
   }
 
@@ -351,14 +369,7 @@ class MemoryDriveLogStore implements DriveLogStore {
   Future<void> endTrip(int id, DateTime ended) async {
     final i = _trips.indexWhere((t) => t.id == id);
     if (i < 0) return;
-    final t = _trips[i];
-    _trips[i] = DriveTrip(
-      id: t.id,
-      name: t.name,
-      started: t.started,
-      ended: ended,
-      radio: t.radio,
-    );
+    _trips[i] = _trips[i].copyWith(ended: ended);
   }
 
   @override
@@ -382,14 +393,7 @@ class MemoryDriveLogStore implements DriveLogStore {
   Future<void> renameTrip(int id, String name) async {
     final i = _trips.indexWhere((t) => t.id == id);
     if (i < 0) return;
-    final t = _trips[i];
-    _trips[i] = DriveTrip(
-      id: t.id,
-      name: name,
-      started: t.started,
-      ended: t.ended,
-      radio: t.radio,
-    );
+    _trips[i] = _trips[i].copyWith(name: name);
   }
 }
 
@@ -401,7 +405,7 @@ class SqliteDriveLogStore implements DriveLogStore {
   /// The open database, for the soundness check on open.
   Database get database => _db;
 
-  static const schemaVersion = 2;
+  static const schemaVersion = 3;
 
   static Future<SqliteDriveLogStore> open(
     DatabaseFactory factory,
@@ -414,7 +418,8 @@ class SqliteDriveLogStore implements DriveLogStore {
         onCreate: (db, _) async {
           await db.execute(
             'CREATE TABLE trips (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, '
-            'started TEXT NOT NULL, ended TEXT, radio INTEGER)',
+            'started TEXT NOT NULL, ended TEXT, radio INTEGER, '
+            'region TEXT, preset TEXT, slot INTEGER, channel TEXT)',
           );
           await db.execute(
             'CREATE TABLE samples (id INTEGER PRIMARY KEY AUTOINCREMENT, '
@@ -428,6 +433,16 @@ class SqliteDriveLogStore implements DriveLogStore {
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) await _createPoints(db);
+          if (from < 3) {
+            for (final column in [
+              'region TEXT',
+              'preset TEXT',
+              'slot INTEGER',
+              'channel TEXT',
+            ]) {
+              await db.execute('ALTER TABLE trips ADD COLUMN $column');
+            }
+          }
         },
       ),
     );
@@ -456,12 +471,17 @@ class SqliteDriveLogStore implements DriveLogStore {
       DriveSample.fromRow(r),
   ];
   @override
-  Future<int> addTrip(String name, DateTime started, int? radio) =>
-      _db.insert('trips', {
-        'name': name,
-        'started': started.toUtc().toIso8601String(),
-        'radio': radio,
-      });
+  Future<int> addTrip(
+    String name,
+    DateTime started,
+    int? radio, {
+    DriveRadioSettings? settings,
+  }) => _db.insert('trips', {
+    'name': name,
+    'started': started.toUtc().toIso8601String(),
+    'radio': radio,
+    ...DriveRadioSettings.row(settings),
+  });
   @override
   Future<void> endTrip(int id, DateTime ended) => _db.update(
     'trips',

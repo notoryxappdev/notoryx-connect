@@ -1122,6 +1122,25 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
     return List.unmodifiable(sorted);
   }
 
+  /// What a drive records about the radio: region, preset, frequency slot
+  /// and the primary channel's name. Null before the radio has sent them.
+  DriveRadioSettings? get driveSettings {
+    final lora = loraConfig;
+    final primary = channelMetadata.where((c) => c.index == 0).firstOrNull;
+    if (lora == null && primary == null) return null;
+    final preset = lora == null
+        ? null
+        : lora.usePreset
+        ? MqttProxyConfig.presetChannelName(lora.modemPreset)
+        : 'Custom';
+    return DriveRadioSettings(
+      region: lora?.region.name,
+      preset: preset,
+      slot: lora?.channelNum,
+      channel: primary == null || primary.name.isEmpty ? preset : primary.name,
+    );
+  }
+
   /// The radio's current LoRa settings, from the latest config it sent.
   Config_LoRaConfig? get loraConfig {
     Config_LoRaConfig? latest;

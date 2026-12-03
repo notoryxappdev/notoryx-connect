@@ -405,6 +405,7 @@ class DriveFile {
       ended: ended,
       points: points,
       samples: samples,
+      settings: DriveRadioSettings.fromJson(trip['settings']),
     );
   }
 
