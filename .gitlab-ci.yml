@@ -87,6 +87,11 @@ android-release:
     - export BASTION_KEY_ALIAS="$ANDROID_KEY_ALIAS"
     - python3 -I scripts/configure_android_signing.py
     - dart run flutter_launcher_icons
+    - |
+      SDK="${ANDROID_SDK_ROOT:-/opt/android-sdk-linux}"
+      yes | "${SDK}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" > /dev/null 2>&1 || true
+      [ -d "${SDK}/platforms/android-37" ] || ln -s "${SDK}/platforms/android-37.0" "${SDK}/platforms/android-37" 2>/dev/null || true
+      echo "Platform dirs: $(ls ${SDK}/platforms/ 2>/dev/null)"
     - flutter build apk --release --target-platform android-arm64
     - cp build/app/outputs/flutter-apk/app-release.apk app-arm64.apk
     - flutter build apk --release
