@@ -67,6 +67,25 @@ class MeshtasticMessagingService {
   String _botReply = defaultAwayReply;
   int? localNodeNum;
 
+  /// Asks a node for its public key (by sending it this radio's node
+  /// info). Set by the radio coordinator; null turns off the key retry.
+  Future<void> Function(int nodeNum)? requestKey;
+
+  /// How long to wait for a node's key before sending again.
+  Duration keyRetryDelay = const Duration(seconds: 30);
+
+  /// Packets already given their one automatic retry, and the replacement
+  /// packets sent by it, so a retry never retries itself.
+  final Set<int> _keyRetried = {};
+
+  /// Packets waiting for the recipient's key before one more try.
+  final Set<int> _fetchingKey = {};
+  final List<Timer> _keyTimers = [];
+
+  /// Whether [packetId] failed for want of the recipient's key and the app
+  /// has asked for it and will send it again.
+  bool isFetchingKey(int packetId) => _fetchingKey.contains(packetId);
+
   /// Away reply used when the user has not written their own.
   static const defaultAwayReply =
       'NOTORYX Connect is monitoring the mesh. I will reply when available.';
@@ -418,6 +437,9 @@ class MeshtasticMessagingService {
               proof: fromOwnRadio ? null : ack.proof,
               failureCode: failed ? ack.errorReason : null,
               clearFailure: state == BastionDeliveryState.delivered);
+          if (fromOwnRadio && ack.errorReason == _noPublicKey) {
+            _fetchKeyAndRetry(ack.requestId);
+          }
         }
         return;
       }
@@ -509,6 +531,72 @@ class MeshtasticMessagingService {
     if (connection.isReady) unawaited(flush());
   }
 
+  /// Routing.Error PKI_SEND_FAIL_PUBLIC_KEY: this radio has no key for the
+  /// recipient, so it could not encrypt the direct message.
+  static const _noPublicKey = 39;
+
+  void _fetchKeyAndRetry(int packetId) {
+    final ask = requestKey;
+    if (ask == null || !_keyRetried.add(packetId)) return;
+    final message = _messages.lastWhere((m) => m.packetId == packetId);
+    if (message.isBroadcast) return;
+    _fetchingKey.add(packetId);
+    _notify();
+    unawaited(ask(message.to).catchError((Object _) {}));
+    late final Timer timer;
+    timer = Timer(keyRetryDelay, () {
+      _keyTimers.remove(timer);
+      _fetchingKey.remove(packetId);
+      unawaited(_resendInPlace(packetId).catchError((Object _) => _notify()));
+    });
+    _keyTimers.add(timer);
+  }
+
+  /// Sends a failed outgoing message again under a new packet id, keeping
+  /// its place in the conversation. Does nothing unless it is still failed
+  /// and the radio is ready.
+  Future<void> _resendInPlace(int packetId) async {
+    final index = _messages.lastIndexWhere((m) =>
+        m.packetId == packetId &&
+        m.direction == BastionMessageDirection.outgoing &&
+        m.deliveryState == BastionDeliveryState.failed);
+    if (index < 0 || !connection.isReady) {
+      _notify();
+      return;
+    }
+    final old = _messages[index];
+    final id = _packetIdFactory() & 0xffffffff;
+    final newId = id == 0 ? 1 : id;
+    _keyRetried.add(newId);
+    _messages[index] = BastionChatMessage(
+      packetId: newId,
+      from: old.from,
+      to: old.to,
+      channel: old.channel,
+      text: old.text,
+      timestamp: old.timestamp,
+      direction: old.direction,
+      deliveryState: BastionDeliveryState.sent,
+      replyId: old.replyId,
+      isReaction: old.isReaction,
+    );
+    _notify();
+    try {
+      await _send(PendingTextMessage(
+        text: old.text,
+        destination: old.to,
+        channel: old.channel,
+        packetId: newId,
+        replyId: old.replyId,
+        isReaction: old.isReaction,
+        queuedAt: _clock(),
+      ));
+    } catch (_) {
+      _setDelivery(newId, BastionDeliveryState.failed);
+      rethrow;
+    }
+  }
+
   void _markHeardByMesh(int packetId) {
     final index = _messages.lastIndexWhere((m) =>
         m.packetId == packetId &&
@@ -572,6 +660,10 @@ class MeshtasticMessagingService {
   }
 
   Future<void> dispose() async {
+    for (final t in _keyTimers) {
+      t.cancel();
+    }
+    _keyTimers.clear();
     if (_started) connection.removeListener(_onConnectionChanged);
     _started = false;
     await _subscription?.cancel();

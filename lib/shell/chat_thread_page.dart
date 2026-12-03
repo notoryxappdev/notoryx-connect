@@ -606,10 +606,12 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
                         key: ValueKey('chat-failure-${message.packetId}'),
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
-                            message.isBroadcast &&
-                                    BastionSendFailure.fromCode(message.failureCode!) == BastionSendFailure.noReply
-                                ? l.deliveryWhyNoRelay
-                                : _sendFailureLabel(context, message.failureCode!),
+                            radio.isFetchingKey(message.packetId)
+                                ? l.deliveryAskingForKey
+                                : message.isBroadcast &&
+                                        BastionSendFailure.fromCode(message.failureCode!) == BastionSendFailure.noReply
+                                    ? l.deliveryWhyNoRelay
+                                    : _sendFailureLabel(context, message.failureCode!),
                             style: type.bodySmall?.copyWith(color: foreground)),
                       ),
                   ]),

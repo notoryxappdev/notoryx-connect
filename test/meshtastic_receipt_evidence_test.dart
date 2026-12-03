@@ -35,8 +35,9 @@ class _Transport implements MeshtasticRadioTransport {
   Future<void> connect() async {}
   @override
   Future<void> disconnect() async {}
+  List<Uint8List>? sent;
   @override
-  Future<void> sendToRadio(Uint8List envelope) async {}
+  Future<void> sendToRadio(Uint8List envelope) async => sent?.add(envelope);
 }
 
 void main() {
@@ -195,6 +196,73 @@ void main() {
       final json = messaging.messages.single.toJson();
       expect(BastionChatMessage.fromJson(json).heardByMesh, isTrue);
       expect(BastionChatMessage.fromJson({...json}..remove('heard')).heardByMesh, isFalse);
+    });
+
+    group('missing key', () {
+      late List<int> asked;
+      late List<Uint8List> sent;
+      var nextId = 42;
+
+      setUp(() {
+        asked = [];
+        sent = [];
+        nextId = 42;
+        transport.sent = sent;
+        messaging = MeshtasticMessagingService(
+          session: session,
+          connection: connection,
+          packetIdFactory: () => nextId++,
+        )
+          ..localNodeNum = 0x1
+          ..keyRetryDelay = const Duration(milliseconds: 20)
+          ..requestKey = (node) async => asked.add(node);
+        return messaging.start();
+      });
+
+      test('asks for their key, then sends once more in the same place', () async {
+        await messaging.sendText(text: 'hi', destination: 0x55);
+        sent.clear();
+        await receive(_ack(0x1, 42, error: 39));
+        expect(asked, [0x55]);
+        expect(messaging.isFetchingKey(42), isTrue);
+        expect(messaging.messages.single.deliveryState, BastionDeliveryState.failed);
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        final m = messaging.messages.single;
+        expect(m.packetId, 43);
+        expect(m.deliveryState, BastionDeliveryState.sent);
+        expect(m.failureCode, isNull);
+        expect(messaging.isFetchingKey(42), isFalse);
+        expect(sent, hasLength(1));
+      });
+
+      test('the retry is never retried', () async {
+        await messaging.sendText(text: 'hi', destination: 0x55);
+        await receive(_ack(0x1, 42, error: 39));
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        await receive(_ack(0x1, 43, error: 39));
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        expect(asked, [0x55]);
+        expect(messaging.messages.single.packetId, 43);
+        expect(messaging.messages.single.deliveryState, BastionDeliveryState.failed);
+      });
+
+      test('other failures and a recipient reply do not trigger it', () async {
+        await messaging.sendText(text: 'hi', destination: 0x55);
+        await receive(_ack(0x1, 42, error: 5));
+        await receive(_ack(0x55, 42, error: 39));
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        expect(asked, isEmpty);
+        expect(messaging.messages.single.packetId, 42);
+      });
+
+      test('a receipt that arrives while waiting cancels the resend', () async {
+        await messaging.sendText(text: 'hi', destination: 0x55);
+        await receive(_ack(0x1, 42, error: 39));
+        await receive(_ack(0x55, 42, proof: pb.MeshPacket_AckProofStatus.ACK_PROOF_VALID));
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        expect(messaging.messages.single.packetId, 42);
+        expect(messaging.messages.single.deliveryState, BastionDeliveryState.delivered);
+      });
     });
 
     test('a failure from the recipient keeps its reason', () async {

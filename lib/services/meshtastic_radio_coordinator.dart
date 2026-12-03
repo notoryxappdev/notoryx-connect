@@ -11,7 +11,7 @@ import '../generated/meshtastic/channel.pb.dart';
 import '../generated/meshtastic/config.pb.dart';
 import '../generated/meshtastic/mesh.pb.dart'
     as pb
-    show Data, FromRadio, MeshPacket, Position, ToRadio, DeviceMetadata;
+    show Data, FromRadio, MeshPacket, Position, ToRadio, DeviceMetadata, HardwareModel;
 import '../generated/meshtastic/mesh.pb.dart' show User;
 import '../generated/meshtastic/mesh_beacon.pb.dart';
 import '../generated/meshtastic/module_config.pb.dart';
@@ -593,6 +593,10 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
   MeshtasticHandshake? _handshake;
   MeshtasticNodeDatabase? _nodeDatabase;
   MeshtasticMessagingService? _messaging;
+
+  /// Whether a direct message failed for want of the recipient's key and
+  /// the app has asked for it and will send it again.
+  bool isFetchingKey(int packetId) => _messaging?.isFetchingKey(packetId) ?? false;
   MeshtasticAdminSession? _admin;
   MeshtasticTraceroute? _traceroute;
 
@@ -1452,7 +1456,8 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
           MeshtasticMessagingService(session: session, connection: connection)
             ..channelMessageMaxAge = _channelMaxAge
             ..historyLimit = BastionPreferences.instance.historyLimit
-            ..isIgnoredSender = filters.isIgnored;
+            ..isIgnoredSender = filters.isIgnored
+            ..requestKey = _sendOwnNodeInfo;
       _nodeVault.detach();
       final handshake = MeshtasticHandshake(
         session: session,
@@ -2052,6 +2057,25 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
     PortNum.TELEMETRY_APP,
     Telemetry(environmentMetrics: EnvironmentMetrics()).writeToBuffer(),
   );
+
+  /// Sends this radio's node info (with its public key) to [nodeNum] and
+  /// asks for theirs back, so direct messages to it can be encrypted.
+  Future<void> _sendOwnNodeInfo(int nodeNum) async {
+    final own = _nodes.where((n) => n.num == _localNodeNum).firstOrNull;
+    if (own == null) return;
+    final model = own.hardwareModel == null ? null : pb.HardwareModel.valueOf(own.hardwareModel!);
+    await _requestFrom(
+      nodeNum,
+      PortNum.NODEINFO_APP,
+      User(
+        id: own.id,
+        longName: own.longName,
+        shortName: own.shortName,
+        hwModel: model,
+        publicKey: own.publicKey,
+      ).writeToBuffer(),
+    );
+  }
 
   Future<void> _requestFrom(
     int nodeNum,

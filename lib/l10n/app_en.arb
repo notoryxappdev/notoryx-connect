@@ -305,6 +305,7 @@
   "deliverySent": "Sent",
   "deliveryHeardByMesh": "Heard by mesh",
   "deliveryWhyNoRelay": "No other radio repeated it. Nobody may be in range: move higher or closer to a repeater, then send again.",
+  "deliveryAskingForKey": "Asked them for their key. Sending again in a moment.",
   "deliveryDelivered": "Delivered",
   "deliveryFailed": "Not delivered",
   "hopsDirect": "Direct",

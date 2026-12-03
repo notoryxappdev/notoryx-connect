@@ -112,6 +112,7 @@
   "deliverySent": "Envoyé",
   "deliveryHeardByMesh": "Entendu par le maillage",
   "deliveryWhyNoRelay": "Aucune autre radio ne l'a répété. Personne n'est peut-être à portée : montez plus haut ou rapprochez-vous d'un relais, puis renvoyez.",
+  "deliveryAskingForKey": "Clé demandée. Nouvel envoi dans un instant.",
   "deliveryDelivered": "Remis",
   "deliveryFailed": "Non remis",
   "hopsDirect": "Direct",
