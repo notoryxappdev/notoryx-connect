@@ -72,4 +72,33 @@ void main() {
     expect(find.byIcon(Icons.cell_tower), findsOneWidget);
     expect(find.text('Sent'), findsOneWidget);
   });
+
+  testWidgets('a failed direct message explains what is known and what to try', (tester) async {
+    tester.view.physicalSize = const Size(1000, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await SharedPreferencesAsync().setString('bastion.comms.archive.v1', jsonEncode({
+      'messages': [
+        _dm(7, 'no key here', BastionDeliveryState.failed, failure: 39).toJson(),
+        _dm(8, 'still going', BastionDeliveryState.sent).toJson(),
+      ],
+      'pending': [],
+    }));
+    await tester.pumpWidget(const BastionApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.chat_bubble_outline).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('conversation-dm85')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('chat-why-8')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('chat-why-7')));
+    await tester.pumpAndSettle();
+    final sheet = find.byKey(const ValueKey('why-sheet'));
+    expect(sheet, findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Your radio has never heard them.')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text("Your radio doesn't have their key yet.")), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.textContaining('learns their key')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.textContaining('try again later')), findsOneWidget);
+  });
 }

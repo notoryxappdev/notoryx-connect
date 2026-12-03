@@ -312,6 +312,58 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
     return l.chatsCameThrough(hops, via);
   }
 
+  /// What this radio knows about why [m] didn't arrive, and what to try.
+  Future<void> _whyNotDelivered(BastionChatMessage m) async {
+    final node = radio.nodes.where((n) => n.num == m.to).firstOrNull;
+    final code = m.failureCode;
+    final reason = code == null ? null : BastionSendFailure.fromCode(code);
+    final heard = node?.lastHeard;
+    final hops = node?.hopsAway;
+    final snr = node?.snr;
+    final keyKnown = node?.publicKey != null;
+    final tips = <String>[
+      if (reason == BastionSendFailure.noKey || reason == BastionSendFailure.keyMismatch || !keyKnown) l.whyTipKey,
+      if (reason == BastionSendFailure.theyLackYourKey) l.whyTipTheirKey,
+      if (heard == null || DateTime.now().difference(heard) > const Duration(hours: 2)) l.whyTipAway,
+      if (hops != null && hops >= 3) l.whyTipFar,
+      if (snr != null && snr < -10) l.whyTipWeak,
+      if (reason == BastionSendFailure.airtimeLimit || reason == BastionSendFailure.rateLimited) l.whyTipWait,
+      if (reason == BastionSendFailure.disconnected) l.whyTipDisconnected,
+    ];
+    if (tips.isEmpty) tips.add(l.whyTipRetry);
+    final rows = <(IconData, String)>[
+      if (code != null) (Icons.error_outline, _sendFailureLabel(context, code)),
+      (Icons.schedule, heard == null ? l.whyNeverHeard : l.whyLastHeard(_ago(context, heard))),
+      if (hops != null) (Icons.route, hops == 0 ? l.whyDirect : l.whyHops(hops)),
+      if (snr != null) (Icons.signal_cellular_alt, l.whySnr(snr.toStringAsFixed(1))),
+      (keyKnown ? Icons.key : Icons.key_off, keyKnown ? l.whyKeyKnown : l.whyKeyUnknown),
+    ];
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          key: const ValueKey('why-sheet'),
+          padding: const EdgeInsets.all(16),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.whyTitle, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            for (final (icon, text) in rows)
+              ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon), title: Text(text)),
+            const Divider(),
+            Text(l.whyTryThis, style: Theme.of(context).textTheme.titleSmall),
+            for (final tip in tips)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.lightbulb_outline),
+                title: Text(tip),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+
   Future<void> _actions(BastionChatMessage message) async {
     final pinned = radio.chatMarks.isPinned(message);
     final choice = await showModalBottomSheet<String>(
@@ -613,6 +665,18 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
                                     ? l.deliveryWhyNoRelay
                                     : _sendFailureLabel(context, message.failureCode!),
                             style: type.bodySmall?.copyWith(color: foreground)),
+                      ),
+                    if (failed && !message.isBroadcast && !radio.isFetchingKey(message.packetId))
+                      TextButton.icon(
+                        key: ValueKey('chat-why-${message.packetId}'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: foreground,
+                          minimumSize: const Size(44, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                        ),
+                        onPressed: () => _whyNotDelivered(message),
+                        icon: const Icon(Icons.help_outline, size: 18),
+                        label: Text(l.whyTitle),
                       ),
                   ]),
                 ),
