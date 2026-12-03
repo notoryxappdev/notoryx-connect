@@ -696,6 +696,9 @@ class BastionDriveLog extends ChangeNotifier {
           NewNodeAlert.values.asNameMap()[await SharedPreferencesAsync()
               .getString(_alertPref)] ??
           NewNodeAlert.off;
+      _opacity = ((await SharedPreferencesAsync().getDouble(_opacityPref)) ?? 1)
+          .clamp(minSquareOpacity, 1)
+          .toDouble();
       // A drive left running by a crash or a killed app waits, paused, for
       // its radio if it was active recently; any other open drive ends at
       // its last reading.
