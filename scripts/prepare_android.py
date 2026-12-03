@@ -198,19 +198,25 @@ class MainActivity : FlutterFragmentActivity() {
         ensureEngine(this)
         super.onCreate(savedInstanceState)
         applySecure()
+        applyKeepOn()
         LinkChannel.handle(intent, initial = true)
     }
 
     // Screens that show a secret (the SARNEG code word) ask for FLAG_SECURE,
     // which keeps them out of screenshots, screen recording and the recent
     // apps preview. The flag is kept here so a new activity on the same
-    // engine starts with it.
+    // engine starts with it. The driving view asks the same way to keep the
+    // screen on (FLAG_KEEP_SCREEN_ON) while it is open.
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SECURE_CHANNEL).setMethodCallHandler { call, result ->
             if (call.method == "setSecure") {
                 secure = call.arguments == true
                 applySecure()
+                result.success(null)
+            } else if (call.method == "setKeepOn") {
+                keepOn = call.arguments == true
+                applyKeepOn()
                 result.success(null)
             } else {
                 result.notImplemented()
@@ -238,6 +244,14 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    private fun applyKeepOn() {
+        if (keepOn) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
     // FlutterFragmentActivity honors shouldDestroyEngineWithHost only for an
     // engine named here. Provided any other way, the engine is destroyed with
     // the activity but stays cached, and the next activity crashes on it.
@@ -257,6 +271,7 @@ class MainActivity : FlutterFragmentActivity() {
         const val ENGINE_ID = "notoryx"
         const val SECURE_CHANNEL = "notoryx/secure_screen"
         var secure = false
+        var keepOn = false
     }
 }
 """)

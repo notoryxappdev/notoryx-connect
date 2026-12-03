@@ -173,6 +173,18 @@ void main() {
       expect(DriveRadioSettings.fromJson('US'), isNull);
     });
 
+    test('square opacity is kept within range and remembered', () async {
+      final log = BastionDriveLog();
+      await log.load(useDatabase: false);
+      expect(log.squareOpacity, 1);
+      await log.setSquareOpacity(0.01);
+      expect(log.squareOpacity, BastionDriveLog.minSquareOpacity);
+      await log.setSquareOpacity(0.5);
+      final again = BastionDriveLog();
+      await again.load(useDatabase: false);
+      expect(again.squareOpacity, 0.5);
+    });
+
     test('stop finishes a paused drive', () async {
       final log = await started();
       log.pause();

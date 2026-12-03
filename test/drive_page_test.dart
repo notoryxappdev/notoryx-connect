@@ -396,6 +396,24 @@ void main() {
       },
     );
 
+    testWidgets('a running drive opens the driving view; the map has opacity and Center', (
+      tester,
+    ) async {
+      final log = await loaded();
+      await log.start(42, name: 'Ridge road', now: now);
+      await log.addFix(fix(35.2, -80.8));
+      await log.observe(packet(1), fix(35.2, -80.8), now);
+      await show(tester, log);
+      expect(find.byKey(const ValueKey('drive-opacity')), findsOneWidget);
+      expect(find.byKey(const ValueKey('drive-recenter')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('drive-recenter')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('drive-driving-view')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('driving-stop')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a paused drive says so and offers Resume and Finish', (
       tester,
     ) async {

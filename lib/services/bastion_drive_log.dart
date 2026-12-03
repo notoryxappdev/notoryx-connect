@@ -565,6 +565,7 @@ class BastionDriveLog extends ChangeNotifier {
   static const _importedPref = 'bastion.drive_log.imported';
   static const _oldLogPref = 'bastion.field_log.v1';
   static const _alertPref = 'bastion.drive.new_node_alert';
+  static const _opacityPref = 'bastion.drive.square_opacity';
 
   DriveLogStore _store;
   final _trips = <DriveTrip>[];
@@ -614,6 +615,20 @@ class BastionDriveLog extends ChangeNotifier {
     _alert = alert;
     notifyListeners();
     await SharedPreferencesAsync().setString(_alertPref, alert.name);
+  }
+
+  /// How strongly coverage squares are drawn over the map, from
+  /// [minSquareOpacity] to 1. Lower shows more of the streets under them.
+  double get squareOpacity => _opacity;
+  double _opacity = 1;
+
+  static const minSquareOpacity = 0.1;
+
+  /// Sets [squareOpacity]; [save] keeps it for next time.
+  Future<void> setSquareOpacity(double value, {bool save = true}) async {
+    _opacity = value.clamp(minSquareOpacity, 1).toDouble();
+    notifyListeners();
+    if (save) await SharedPreferencesAsync().setDouble(_opacityPref, _opacity);
   }
 
   /// Samples of [trip], or of every trip.
