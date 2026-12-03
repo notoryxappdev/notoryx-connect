@@ -350,6 +350,31 @@ void main() {
       },
     );
 
+    testWidgets('a paused drive says so and offers Resume and Finish', (
+      tester,
+    ) async {
+      final log = await loaded();
+      await log.start(42, name: 'Ridge road', now: now);
+      log.pause();
+      await show(tester, log);
+      expect(find.text('Paused: Ridge road'), findsOneWidget);
+      expect(find.byKey(const ValueKey('drive-stop')), findsNothing);
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const ValueKey('drive-resume')))
+            .onPressed,
+        isNull,
+        reason: 'no radio is connected',
+      );
+      expect(
+        tester
+            .widget<OutlinedButton>(find.byKey(const ValueKey('drive-finish')))
+            .onPressed,
+        isNotNull,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('delete asks first', (tester) async {
       final log = await twoDrives();
       await show(tester, log);

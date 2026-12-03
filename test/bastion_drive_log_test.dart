@@ -115,6 +115,40 @@ void main() {
       expect(await log.observe(packet(), fix(), now), isFalse);
     });
 
+    test('a paused drive saves nothing and carries on with the same radio', () async {
+      final log = await started();
+      final trip = log.current!.id;
+      expect(await log.observe(packet(id: 1), fix(), now), isTrue);
+      log.pause();
+      expect((log.recording, log.paused), (false, true));
+      expect(await log.observe(packet(id: 2, from: 0x77), fix(), now), isFalse);
+      expect(await log.addFix(fix()), isFalse);
+
+      final resumed = await log.start(42, now: now.add(const Duration(minutes: 3)));
+      expect(resumed.id, trip);
+      expect((log.recording, log.paused, log.trips.length), (true, false, 1));
+      expect(await log.observe(packet(id: 3, from: 0x77), fix(), now), isTrue);
+      expect(log.samples.map((s) => s.trip).toSet(), {trip});
+    });
+
+    test('another radio ends the paused drive and starts its own', () async {
+      final log = await started();
+      final first = log.current!.id;
+      log.pause();
+      final second = await log.start(7, now: now.add(const Duration(minutes: 1)));
+      expect(second.id, isNot(first));
+      expect(log.trips.firstWhere((t) => t.id == first).ended, isNotNull);
+      expect(log.recording, isTrue);
+    });
+
+    test('stop finishes a paused drive', () async {
+      final log = await started();
+      log.pause();
+      await log.stop(now: now.add(const Duration(minutes: 2)));
+      expect((log.current, log.paused), (null, false));
+      expect(log.trips.single.ended, now.add(const Duration(minutes: 2)));
+    });
+
     test('a drive cannot be deleted while it runs', () async {
       final log = await started();
       expect(() => log.deleteTrip(log.current!.id), throwsStateError);

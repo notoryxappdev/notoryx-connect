@@ -174,6 +174,8 @@ class _DrivePageState extends State<DrivePage> {
 
   Future<void> _stop() => _run(() => widget.radio.setCoverageRecording(false));
 
+  Future<void> _resume() => _run(() => widget.radio.setCoverageRecording(true));
+
   Future<void> _rename(DriveTrip trip) async {
     final name = await showDialog<String>(
       context: context,

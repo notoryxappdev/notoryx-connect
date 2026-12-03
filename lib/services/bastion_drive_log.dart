@@ -455,6 +455,10 @@ class BastionDriveLog extends ChangeNotifier {
   /// wanders within its accuracy, and those wobbles must not add distance.
   static const pointSpacingMeters = 15.0;
 
+  /// A drive cut off by a crash or a killed app is picked up again if the
+  /// app comes back within this long of its last reading; older ones end.
+  static const resumeWindow = Duration(hours: 6);
+
   /// Name of the trip that holds readings from before trips existed.
   static const earlierTripName = 'Earlier readings';
 
@@ -473,6 +477,7 @@ class BastionDriveLog extends ChangeNotifier {
   NewNodeAlert _alert = NewNodeAlert.off;
   Future<void> _pending = Future.value();
   int? _radio;
+  bool _paused = false;
   String? error;
 
   /// Trips, oldest first.
@@ -481,8 +486,15 @@ class BastionDriveLog extends ChangeNotifier {
   /// Every saved sample, oldest first.
   List<DriveSample> get samples => List.unmodifiable(_samples);
 
+  /// The open trip: recording, or paused until the radio is back.
   DriveTrip? get current => _trips.where((t) => t.running).lastOrNull;
-  bool get recording => current != null;
+
+  /// Whether the open trip is saving readings right now.
+  bool get recording => current != null && !_paused;
+
+  /// Whether the open trip is waiting for its radio: the link dropped, or
+  /// the app was closed while it ran. [start] with the same radio resumes it.
+  bool get paused => current != null && _paused;
 
   /// Trail points of every trip, oldest first.
   List<DrivePoint> get points => List.unmodifiable(_points);
@@ -519,6 +531,7 @@ class BastionDriveLog extends ChangeNotifier {
     _tripNodes.clear();
     _earlierNodes.clear();
     _radio = null;
+    _paused = false;
   }
 
   /// Opens the database (falling back to memory), loads it and moves
@@ -527,6 +540,7 @@ class BastionDriveLog extends ChangeNotifier {
     DatabaseFactory? factory,
     String? path,
     bool useDatabase = true,
+    DateTime? now,
   }) async {
     error = null;
     if (useDatabase) {
@@ -567,10 +581,19 @@ class BastionDriveLog extends ChangeNotifier {
           NewNodeAlert.values.asNameMap()[await SharedPreferencesAsync()
               .getString(_alertPref)] ??
           NewNodeAlert.off;
-      // A drive left running by a crash or a killed app is closed, not resumed.
-      for (final t in List.of(_trips.where((t) => t.running))) {
-        final end =
-            _samples.where((s) => s.trip == t.id).lastOrNull?.time ?? t.started;
+      // A drive left running by a crash or a killed app waits, paused, for
+      // its radio if it was active recently; any other open drive ends at
+      // its last reading.
+      final open = _trips.where((t) => t.running).toList();
+      final at = (now ?? DateTime.now()).toUtc();
+      _paused = false;
+      if (open.isNotEmpty &&
+          at.difference(_lastActivity(open.last)) <= resumeWindow) {
+        _paused = true;
+        open.removeLast();
+      }
+      for (final t in open) {
+        final end = _lastActivity(t);
         await _store.endTrip(t.id, end);
         _trips[_trips.indexOf(t)] = DriveTrip(
           id: t.id,

@@ -26,6 +26,7 @@ import 'bastion_radio_notice.dart';
 import 'bastion_background_service.dart';
 import 'bastion_channel_import.dart';
 import 'bastion_bluetooth_state.dart';
+import '../l10n/bastion_text.dart';
 import 'bastion_message_alerts.dart';
 import 'bastion_phone_position.dart';
 import 'bastion_field_alerts.dart';

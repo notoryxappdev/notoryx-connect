@@ -108,7 +108,7 @@ class BastionAlertSettings {
   int get hashCode => jsonEncode(toJson()).hashCode;
 }
 
-enum BastionAlertKind { lowBattery, newNode, favoriteSilent, sosAcknowledged, checkInDue, contactOverdue, geofenceArrive, geofenceLeave, keyChanged, meshDrop, offRoute, automation, favoriteBack, sosRelayed }
+enum BastionAlertKind { lowBattery, newNode, favoriteSilent, sosAcknowledged, checkInDue, contactOverdue, geofenceArrive, geofenceLeave, keyChanged, meshDrop, offRoute, automation, favoriteBack, sosRelayed, drivePaused }
 
 @immutable
 class BastionFieldAlert {

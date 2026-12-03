@@ -5393,6 +5393,20 @@
   "drvName": "Drive name (optional)",
   "drvStart": "Start drive",
   "drvStop": "Stop drive",
+  "drvPausedTitle": "Drive paused",
+  "drvPausedRadio": "The radio disconnected. The drive carries on by itself when it reconnects.",
+  "drvPausedLocation": "Location stopped. Open the drive screen to carry on.",
+  "drvPausedName": "Paused: {name}",
+  "drvPausedBanner": "Nothing is saved until the radio is back. The drive carries on by itself when this radio reconnects, or finish it now.",
+  "drvResume": "Resume drive",
+  "drvFinish": "Finish drive",
+  "@drvPausedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "drvRecording": "Recording",
   "drvScreenOff": "GPS keeps running with the screen off until you stop the drive.",
   "drvNotConnected": "Connect to a radio to start a drive.",
