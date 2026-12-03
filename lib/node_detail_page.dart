@@ -219,7 +219,7 @@ class _NodeDetailPageState extends State<NodeDetailPage> {
           ],
         ),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16).safeBottom(context),
           children: [
             Card(
               child: Padding(

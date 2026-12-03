@@ -559,7 +559,7 @@ class _NodesPage extends StatelessWidget {
             builder: (sheet, _) => ListView(
               key: const ValueKey('radio-sheet'),
               controller: controller,
-              padding: NxSpace.page,
+              padding: NxSpace.page.safeBottom(sheet),
               children: [
                 ..._radioWidgets(sheet),
                 Card(

@@ -206,7 +206,7 @@ class _ChecklistEditPageState extends State<ChecklistEditPage> {
             IconButton(tooltip: l.clDelete, icon: const Icon(Icons.delete_outline), onPressed: _delete),
         ],
       ),
-      body: ListView(padding: NxSpace.page, children: [
+      body: ListView(padding: NxSpace.page.safeBottom(context), children: [
         TextField(
           controller: _title,
           textCapitalization: TextCapitalization.sentences,

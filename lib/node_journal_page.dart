@@ -215,7 +215,7 @@ class _JournalEntryPageState extends State<JournalEntryPage> {
         ];
         return Scaffold(
           appBar: AppBar(title: Text(e.displayName)),
-          body: ListView(padding: NxSpace.page, children: [
+          body: ListView(padding: NxSpace.page.safeBottom(context), children: [
             Row(children: [
               NodeMark(num: e.num, size: 72),
               const SizedBox(width: NxSpace.md),

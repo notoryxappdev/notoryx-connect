@@ -189,7 +189,7 @@ class _AntennaHuntPageState extends State<AntennaHuntPage> {
     final type = Theme.of(context).textTheme;
     final snr = _snr;
     final heard = _heard;
-    return ListView(padding: NxSpace.page, children: [
+    return ListView(padding: NxSpace.page.safeBottom(context), children: [
       Row(children: [
         Expanded(child: Text(target.displayName, style: type.titleLarge)),
         TextButton(

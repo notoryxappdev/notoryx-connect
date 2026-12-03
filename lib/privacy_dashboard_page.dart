@@ -114,7 +114,7 @@ class _PrivacyDashboardPageState extends State<PrivacyDashboardPage> {
     final on = items.where((i) => i.state == PrivacyState.on).length;
     return Scaffold(
       appBar: AppBar(title: Text(l.pdTitle)),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: const EdgeInsets.all(16).safeBottom(context), children: [
         Text(l.pdIntro),
         const SizedBox(height: 8),
         Semantics(

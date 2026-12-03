@@ -128,7 +128,7 @@ class _NodeDbImportPageState extends State<NodeDbImportPage> {
       child: Scaffold(
         appBar: AppBar(title: Text(l.ndbTitle)),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16).safeBottom(context),
           children: [
             Text(l.ndbIntro),
             const SizedBox(height: 8),

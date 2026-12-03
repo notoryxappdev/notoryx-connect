@@ -333,7 +333,7 @@ class _Body extends StatelessWidget {
     final k = store.keys;
     final today = store.clock();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32).safeBottom(context),
       children: [
         Text(t.sarneg_intro),
         const SizedBox(height: 8),

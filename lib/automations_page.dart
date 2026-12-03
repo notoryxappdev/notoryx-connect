@@ -294,7 +294,7 @@ class _AutomationEditorPageState extends State<AutomationEditorPage> {
         ],
       ),
       body: ListView(
-        padding: NxSpace.page,
+        padding: NxSpace.page.safeBottom(context),
         children: [
           TextField(
             key: const ValueKey('automation-name'),

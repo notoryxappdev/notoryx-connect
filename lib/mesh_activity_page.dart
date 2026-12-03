@@ -124,7 +124,7 @@ class _Changes extends StatelessWidget {
     if (changes.isEmpty) {
       return Center(child: Padding(padding: NxSpace.page, child: Text(l.maNoChanges, textAlign: TextAlign.center)));
     }
-    return ListView(padding: NxSpace.page, children: [
+    return ListView(padding: NxSpace.page.safeBottom(context), children: [
       for (final c in changes)
         ListTile(
           key: ValueKey('change-${c.kind.name}-${c.num}-${c.time.millisecondsSinceEpoch}'),

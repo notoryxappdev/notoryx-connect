@@ -107,7 +107,7 @@ class _RangeTestTab extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final entries = radio.rangeTest.reversed.toList();
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16).safeBottom(context),
       children: [
         Text(
           l.mtRangeHelp,

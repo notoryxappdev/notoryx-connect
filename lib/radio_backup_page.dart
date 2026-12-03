@@ -202,7 +202,7 @@ class _RadioBackupPageState extends State<RadioBackupPage> {
     canPop: !_busy,
     child: Scaffold(
     appBar: AppBar(title: Text(l.rbTitle)),
-    body: ListView(padding: const EdgeInsets.all(16), children: [
+    body: ListView(padding: const EdgeInsets.all(16).safeBottom(context), children: [
       Text(l.rbIntro),
       const SizedBox(height: 16),
       TextField(controller: _password, obscureText: true, enableSuggestions: false,

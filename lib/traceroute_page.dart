@@ -103,7 +103,7 @@ class _TraceroutePageState extends State<TraceroutePage> {
               ..sort((a, b) => a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()));
             final target = _target;
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16).safeBottom(context),
               children: [
                 DropdownButtonFormField<int>(
                   initialValue: _target,

@@ -180,7 +180,7 @@ class NetworkDiagramPage extends StatelessWidget {
             );
           }
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16).safeBottom(context),
             children: [
               LayoutBuilder(builder: (context, box) {
                 final size = Size(box.maxWidth, box.maxWidth.clamp(220.0, 560.0));

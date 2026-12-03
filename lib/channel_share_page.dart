@@ -94,7 +94,7 @@ class _ChannelSharePageState extends State<ChannelSharePage> {
           builder: (context, snapshot) {
             final l = AppLocalizations.of(context);
             if (snapshot.hasError) {
-              return ListView(padding: const EdgeInsets.all(16), children: [
+              return ListView(padding: const EdgeInsets.all(16).safeBottom(context), children: [
                 Text(l.csReadFailed('${snapshot.error}')),
                 Align(
                   alignment: Alignment.centerLeft,

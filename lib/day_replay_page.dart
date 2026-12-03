@@ -136,7 +136,7 @@ class _DayReplayPageState extends State<DayReplayPage> {
     final at = _at;
     final members = _tracks.keys.toList()..sort();
     final units = BastionPreferences.instance.units;
-    return ListView(padding: NxSpace.page, children: [
+    return ListView(padding: NxSpace.page.safeBottom(context), children: [
       NxPageHeader(title: l.drTitle, subtitle: l.drSubtitle),
       DropdownButtonFormField<DateTime>(
         initialValue: _day,
