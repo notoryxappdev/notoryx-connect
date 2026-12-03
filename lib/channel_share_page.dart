@@ -286,7 +286,7 @@ class _ChannelImportPageState extends State<ChannelImportPage> {
     return Scaffold(
       appBar: AppBar(title: Text(l.csImportTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16).safeBottom(context),
         children: [
           // The scanner plugin has no Windows version; paste the link instead.
           if (!Platform.isWindows)
