@@ -16,4 +16,20 @@ void main() {
     final password = tester.widget<TextField>(find.widgetWithText(TextField, 'Backup password (at least 12 characters)'));
     expect(password.controller!.text, isEmpty);
   });
+
+  testWidgets('restoring with an empty box asks for the backup instead of a parser error', (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final radio = MeshtasticRadioCoordinator();
+    addTearDown(radio.dispose);
+    await tester.pumpWidget(MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: RadioBackupPage(radio: radio)));
+    await tester.enterText(find.widgetWithText(TextField, 'Backup password (at least 12 characters)'), 'correct horse battery');
+    await tester.ensureVisible(find.text('Review and restore'));
+    await tester.tap(find.text('Review and restore'));
+    await tester.pumpAndSettle();
+    expect(find.text('Paste the saved encrypted backup into the box first.'), findsOneWidget);
+    expect(find.textContaining('Unexpected end of input'), findsNothing);
+  });
 }

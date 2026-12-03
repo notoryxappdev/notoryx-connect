@@ -80,6 +80,8 @@ class _RadioBackupPageState extends State<RadioBackupPage> {
   Future<void> _restore() => _run(() async {
     final password = _password.text;
     final encrypted = _encrypted.text;
+    if (encrypted.trim().isEmpty) throw FormatException(l.rbPasteFirst);
+    if (password.length < 12) throw FormatException(l.pbShortPassword);
     final plain = await compute(_decryptBackup, (encrypted, password));
     final snapshot = await RadioBackupSnapshot.decode(plain);
     if (!mounted) return;
@@ -129,6 +131,8 @@ class _RadioBackupPageState extends State<RadioBackupPage> {
 
   Future<void> _restoreIdentity() => _run(() async {
     final password = _password.text;
+    if (_keyText.text.trim().isEmpty) throw FormatException(l.rbPasteFirst);
+    if (password.length < 12) throw FormatException(l.pbShortPassword);
     final plain = await compute(_decryptBackup, (_keyText.text, password));
     final backup = IdentityKeyBackup.decode(plain);
     await _requireOwner();

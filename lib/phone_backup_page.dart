@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'l10n/generated/app_localizations.dart';
@@ -18,8 +20,19 @@ Future<String> _encrypt((String, String) input) =>
 Future<String> _decrypt((String, String) input) =>
     BastionPhoneBackup.encryption.decrypt(input.$1, input.$2);
 
+/// Encrypts phone backup text off the UI thread.
+Future<String> encryptPhoneBackup(String plain, String password) => compute(_encrypt, (plain, password));
+
 /// Saves and opens backup files; faked in tests.
 abstract interface class PhoneBackupFiles {
+  /// Whether [saveToDevice] works here. Where it doesn't (iPhone), the share
+  /// sheet's own "Save to Files" does the same job.
+  bool get canSaveToDevice;
+
+  /// Asks where to save, then writes the file there. False if cancelled.
+  Future<bool> saveToDevice(String fileName, String text);
+
+  /// Hands the file to the share sheet (Drive, email, another app).
   Future<void> save(String fileName, String text);
 
   /// The chosen file's text, or null if the user cancelled.
@@ -29,6 +42,25 @@ abstract interface class PhoneBackupFiles {
 class SystemPhoneBackupFiles implements PhoneBackupFiles {
   const SystemPhoneBackupFiles();
   static const maxFileBytes = 16 * 1024 * 1024;
+  static const _saveChannel = MethodChannel('notoryx/save_file');
+
+  @override
+  bool get canSaveToDevice =>
+      !kIsWeb && (Platform.isAndroid || Platform.isMacOS || Platform.isWindows || Platform.isLinux);
+
+  @override
+  Future<bool> saveToDevice(String fileName, String text) async {
+    if (Platform.isAndroid) {
+      return await _saveChannel.invokeMethod<bool>('saveText',
+          {'fileName': fileName, 'mimeType': 'application/json', 'text': text}) ?? false;
+    }
+    final location = await getSaveLocation(suggestedName: fileName, acceptedTypeGroups: const [
+      XTypeGroup(label: 'JSON', extensions: ['json'], mimeTypes: ['application/json']),
+    ]);
+    if (location == null) return false;
+    await File(location.path).writeAsString(text, flush: true);
+    return true;
+  }
 
   @override
   Future<void> save(String fileName, String text) async {
@@ -53,9 +85,14 @@ class SystemPhoneBackupFiles implements PhoneBackupFiles {
 /// Encrypted backup and restore of everything the app stores on this phone.
 /// Passwords are never stored.
 class PhoneBackupPage extends StatefulWidget {
-  const PhoneBackupPage({super.key, required this.radio, this.files = const SystemPhoneBackupFiles()});
+  const PhoneBackupPage({super.key, required this.radio, this.files = const SystemPhoneBackupFiles(),
+      this.encrypt = encryptPhoneBackup});
   final MeshtasticRadioCoordinator radio;
   final PhoneBackupFiles files;
+
+  /// Encrypts the backup text with the password; tests pass a quick stand-in
+  /// for the slow password hashing.
+  final Future<String> Function(String plain, String password) encrypt;
   @override
   State<PhoneBackupPage> createState() => _PhoneBackupPageState();
 }
@@ -100,12 +137,19 @@ class _PhoneBackupPageState extends State<PhoneBackupPage> {
     return password;
   }
 
-  Future<void> _backup() => _run(() async {
+  /// Encrypts a backup, then saves it to a folder ([toDevice]) or shares it.
+  Future<void> _backup({required bool toDevice}) => _run(() async {
     final password = _checkedPassword();
     final plain = await BastionPhoneBackup().export();
-    final encrypted = await compute(_encrypt, (plain, password));
+    final encrypted = await widget.encrypt(plain, password);
     final day = DateTime.now().toIso8601String().substring(0, 10);
-    await widget.files.save('notoryx-phone-backup-$day.json', encrypted);
+    final name = 'notoryx-phone-backup-$day.json';
+    if (toDevice) {
+      final saved = await widget.files.saveToDevice(name, encrypted);
+      if (saved && mounted) setState(() => _status = l.pbSaved);
+      return;
+    }
+    await widget.files.save(name, encrypted);
     if (mounted) {
       setState(() => _status = l.pbCreated);
     }
@@ -154,13 +198,24 @@ class _PhoneBackupPageState extends State<PhoneBackupPage> {
             decoration: InputDecoration(labelText: l.pbPassword,
                 border: const OutlineInputBorder())),
         const SizedBox(height: 12),
-        FilledButton.icon(onPressed: _busy ? null : _backup,
-            icon: const Icon(Icons.lock), label: Text(l.pbCreate)),
+        if (widget.files.canSaveToDevice) ...[
+          FilledButton.icon(key: const Key('backup-save-device'),
+              onPressed: _busy ? null : () => _backup(toDevice: true),
+              icon: const Icon(Icons.save_alt), label: Text(l.pbSaveToPhone)),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(key: const Key('backup-share'),
+              onPressed: _busy ? null : () => _backup(toDevice: false),
+              icon: const Icon(Icons.share), label: Text(l.pbShareBackup)),
+        ] else
+          FilledButton.icon(key: const Key('backup-share'),
+              onPressed: _busy ? null : () => _backup(toDevice: false),
+              icon: const Icon(Icons.lock), label: Text(l.pbCreate)),
         const SizedBox(height: 8),
         OutlinedButton.icon(onPressed: _busy ? null : _restore,
             icon: const Icon(Icons.restore_page_outlined), label: Text(l.pbRestore)),
         if (_busy) const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
-        if (_status != null) Padding(padding: const EdgeInsets.all(16), child: Text(_status!)),
+        if (_status != null) Padding(padding: const EdgeInsets.all(16),
+            child: Semantics(liveRegion: true, child: Text(_status!))),
       ]),
     ),
   );
