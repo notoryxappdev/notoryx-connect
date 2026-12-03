@@ -274,7 +274,9 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
 
   /// The delivery state, plus what the radio said about the receipt.
   String _receiptLabel(BuildContext context, BastionChatMessage m) {
-    final base = _deliveryLabel(context, m.deliveryState);
+    final base = m.deliveryState == BastionDeliveryState.sent && m.heardByMesh
+        ? l.deliveryHeardByMesh
+        : _deliveryLabel(context, m.deliveryState);
     if (m.deliveryState != BastionDeliveryState.delivered && m.ackProof != BastionAckProof.forged) {
       return base;
     }
@@ -578,7 +580,9 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
                               ? Icons.gpp_bad_outlined
                               : message.ackProof == BastionAckProof.proven
                                   ? Icons.verified_outlined
-                                  : _deliveryIcon(message.deliveryState),
+                                  : message.deliveryState == BastionDeliveryState.sent && message.heardByMesh
+                                      ? Icons.cell_tower
+                                      : _deliveryIcon(message.deliveryState),
                           size: 14,
                           color: message.ackProof == BastionAckProof.forged ? scheme.error : statusColor,
                         ),
@@ -601,7 +605,11 @@ class _ChatThreadPageState extends State<ChatThreadPage> {
                       Padding(
                         key: ValueKey('chat-failure-${message.packetId}'),
                         padding: const EdgeInsets.only(top: 2),
-                        child: Text(_sendFailureLabel(context, message.failureCode!),
+                        child: Text(
+                            message.isBroadcast &&
+                                    BastionSendFailure.fromCode(message.failureCode!) == BastionSendFailure.noReply
+                                ? l.deliveryWhyNoRelay
+                                : _sendFailureLabel(context, message.failureCode!),
                             style: type.bodySmall?.copyWith(color: foreground)),
                       ),
                   ]),

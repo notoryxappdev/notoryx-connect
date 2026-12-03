@@ -153,11 +153,48 @@ void main() {
       expect(BastionSendFailure.fromCode(m.failureCode!), BastionSendFailure.noKey);
     });
 
-    test('our own radio saying it sent is not a delivery', () async {
+    test('our own radio hearing it repeated is heard by the mesh, not a delivery', () async {
       await messaging.sendText(text: 'hi', destination: 0x55);
       await receive(_ack(0x1, 42));
-      expect(messaging.messages.single.deliveryState, BastionDeliveryState.sent);
-      expect(messaging.messages.single.failureCode, isNull);
+      final m = messaging.messages.single;
+      expect(m.deliveryState, BastionDeliveryState.sent);
+      expect(m.heardByMesh, isTrue);
+      expect(m.failureCode, isNull);
+      await receive(_ack(0x55, 42, proof: pb.MeshPacket_AckProofStatus.ACK_PROOF_VALID));
+      expect(messaging.messages.single.deliveryState, BastionDeliveryState.delivered);
+    });
+
+    test('a channel message is heard by the mesh when a radio repeats it', () async {
+      await messaging.sendText(text: 'hi', destination: MeshtasticTextCodec.broadcastNode);
+      await receive(_ack(0x1, 42));
+      final m = messaging.messages.single;
+      expect(m.deliveryState, BastionDeliveryState.sent);
+      expect(m.heardByMesh, isTrue);
+    });
+
+    test('a channel message nobody repeated fails with why', () async {
+      await messaging.sendText(text: 'hi', destination: MeshtasticTextCodec.broadcastNode);
+      await receive(_ack(0x1, 42, error: 5)); // MAX_RETRANSMIT
+      final m = messaging.messages.single;
+      expect(m.deliveryState, BastionDeliveryState.failed);
+      expect(BastionSendFailure.fromCode(m.failureCode!), BastionSendFailure.noReply);
+    });
+
+    test('another node cannot mark a channel message heard or failed', () async {
+      await messaging.sendText(text: 'hi', destination: MeshtasticTextCodec.broadcastNode);
+      await receive(_ack(0x66, 42));
+      await receive(_ack(0x66, 42, error: 5));
+      final m = messaging.messages.single;
+      expect(m.deliveryState, BastionDeliveryState.sent);
+      expect(m.heardByMesh, isFalse);
+    });
+
+    test('heard by the mesh survives saving; older saves read as not heard', () async {
+      await messaging.sendText(text: 'hi', destination: 0x55);
+      await receive(_ack(0x1, 42));
+      final json = messaging.messages.single.toJson();
+      expect(BastionChatMessage.fromJson(json).heardByMesh, isTrue);
+      expect(BastionChatMessage.fromJson({...json}..remove('heard')).heardByMesh, isFalse);
     });
 
     test('a failure from the recipient keeps its reason', () async {

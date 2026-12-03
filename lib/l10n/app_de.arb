@@ -110,6 +110,8 @@
   "deliveryReceived": "Empfangen",
   "deliveryQueued": "In Warteschlange",
   "deliverySent": "Gesendet",
+  "deliveryHeardByMesh": "Vom Mesh gehört",
+  "deliveryWhyNoRelay": "Kein anderes Funkgerät hat sie weitergesendet. Vielleicht ist niemand in Reichweite: geh höher oder näher an einen Repeater und sende erneut.",
   "deliveryDelivered": "Zugestellt",
   "deliveryFailed": "Nicht zugestellt",
   "hopsDirect": "Direkt",

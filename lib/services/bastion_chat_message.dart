@@ -28,6 +28,7 @@ class BastionChatMessage {
     this.signed = false,
     this.replayed = false,
     this.receivedAt,
+    this.heardByMesh = false,
   });
 
   final int packetId;
@@ -79,6 +80,11 @@ class BastionChatMessage {
   /// the packet says it was first heard). Set for replays.
   final DateTime? receivedAt;
 
+  /// Outgoing: this radio heard another radio repeat it, so it is out on
+  /// the mesh. Not proof the recipient got it; a direct message still waits
+  /// for the recipient's own receipt.
+  final bool heardByMesh;
+
   bool get isBroadcast => to == MeshtasticTextCodec.broadcastNode;
 
   BastionChatMessage copyWith({
@@ -86,6 +92,7 @@ class BastionChatMessage {
     BastionAckProof? ackProof,
     int? failureCode,
     bool clearFailure = false,
+    bool? heardByMesh,
   }) =>
       BastionChatMessage(
         packetId: packetId,
@@ -109,6 +116,7 @@ class BastionChatMessage {
         signed: signed,
         replayed: replayed,
         receivedAt: receivedAt,
+        heardByMesh: heardByMesh ?? this.heardByMesh,
       );
 
   Map<String, Object?> toJson() => {
@@ -133,6 +141,7 @@ class BastionChatMessage {
     if (signed) 'signed': true,
     if (replayed) 'replayed': true,
     if (receivedAt != null) 'receivedAt': receivedAt!.toUtc().toIso8601String(),
+    if (heardByMesh) 'heard': true,
   };
 
   static BastionChatMessage fromJson(Map<String, Object?> json) {
@@ -168,6 +177,7 @@ class BastionChatMessage {
       receivedAt: json['receivedAt'] is String
           ? DateTime.tryParse(json['receivedAt']! as String)?.toLocal()
           : null,
+      heardByMesh: json['heard'] as bool? ?? false,
     );
   }
 }

@@ -8,7 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
-BastionChatMessage _dm(int id, String text, BastionDeliveryState state, {int? failure}) => BastionChatMessage(
+BastionChatMessage _dm(int id, String text, BastionDeliveryState state, {int? failure, bool heard = false}) =>
+    BastionChatMessage(
       packetId: id,
       from: 1,
       to: 0x55,
@@ -18,6 +19,7 @@ BastionChatMessage _dm(int id, String text, BastionDeliveryState state, {int? fa
       direction: BastionMessageDirection.outgoing,
       deliveryState: state,
       failureCode: failure,
+      heardByMesh: heard,
     );
 
 void main() {
@@ -46,5 +48,28 @@ void main() {
     // Saved before this build: failed, with no reason to show.
     expect(find.byKey(const ValueKey('chat-failure-8')), findsNothing);
     expect(find.text('Not delivered'), findsNWidgets(2));
+  });
+
+  testWidgets('a message another radio repeated says heard by mesh', (tester) async {
+    tester.view.physicalSize = const Size(1000, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await SharedPreferencesAsync().setString('bastion.comms.archive.v1', jsonEncode({
+      'messages': [
+        _dm(7, 'repeated', BastionDeliveryState.sent, heard: true).toJson(),
+        _dm(8, 'just sent', BastionDeliveryState.sent).toJson(),
+      ],
+      'pending': [],
+    }));
+    await tester.pumpWidget(const BastionApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.chat_bubble_outline).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('conversation-dm85')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Heard by mesh'), findsOneWidget);
+    expect(find.byIcon(Icons.cell_tower), findsOneWidget);
+    expect(find.text('Sent'), findsOneWidget);
   });
 }

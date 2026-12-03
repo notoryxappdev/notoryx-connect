@@ -303,6 +303,8 @@
   "deliveryReceived": "Received",
   "deliveryQueued": "Queued",
   "deliverySent": "Sent",
+  "deliveryHeardByMesh": "Heard by mesh",
+  "deliveryWhyNoRelay": "No other radio repeated it. Nobody may be in range: move higher or closer to a repeater, then send again.",
   "deliveryDelivered": "Delivered",
   "deliveryFailed": "Not delivered",
   "hopsDirect": "Direct",

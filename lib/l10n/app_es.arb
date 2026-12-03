@@ -110,6 +110,8 @@
   "deliveryReceived": "Recibido",
   "deliveryQueued": "En cola",
   "deliverySent": "Enviado",
+  "deliveryHeardByMesh": "Escuchado por la malla",
+  "deliveryWhyNoRelay": "Ninguna otra radio lo repitió. Quizá no haya nadie al alcance: sube más alto o acércate a un repetidor y envía de nuevo.",
   "deliveryDelivered": "Entregado",
   "deliveryFailed": "No entregado",
   "hopsDirect": "Directo",

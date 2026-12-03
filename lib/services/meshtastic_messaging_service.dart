@@ -333,7 +333,9 @@ class MeshtasticMessagingService {
       destination: message.destination,
       channel: message.channel,
       packetId: message.packetId,
-      wantAck: message.destination != MeshtasticTextCodec.broadcastNode,
+      // Channel messages ask too: the radio then repeats one nobody relayed
+      // and reports when another radio repeats it ("heard by the mesh").
+      wantAck: true,
       replyId: message.replyId,
       reaction: message.isReaction,
     ));
@@ -382,14 +384,21 @@ class MeshtasticMessagingService {
         final failed = ack.errorReason != 0;
         // Our own radio reports a send it gave up on (no key for the
         // recipient, no reply after retries, airtime limit…) from its own
-        // node number, not the recipient's. Its "no error" reply only means
-        // the packet went out, so only its failures count.
+        // node number, not the recipient's. Its "no error" reply means it
+        // heard another radio repeat the packet: out on the mesh, not yet
+        // delivered.
         final own = localNodeNum;
-        final fromOwnRadio = failed && own != null && ack.from == own;
+        final ownReply = own != null && ack.from == own;
+        if (ownReply && !failed) {
+          _markHeardByMesh(ack.requestId);
+          return;
+        }
+        final fromOwnRadio = failed && ownReply;
         final matches = _messages.where((m) =>
             m.packetId == ack.requestId &&
             m.direction == BastionMessageDirection.outgoing &&
-            m.to != MeshtasticTextCodec.broadcastNode &&
+            // A channel message has no recipient to answer, only our radio.
+            (m.to != MeshtasticTextCodec.broadcastNode || fromOwnRadio) &&
             (m.to == ack.from || fromOwnRadio) &&
             (m.deliveryState == BastionDeliveryState.sent ||
                 // A real receipt arriving after a give-up still counts.
@@ -498,6 +507,17 @@ class MeshtasticMessagingService {
 
   void _onConnectionChanged() {
     if (connection.isReady) unawaited(flush());
+  }
+
+  void _markHeardByMesh(int packetId) {
+    final index = _messages.lastIndexWhere((m) =>
+        m.packetId == packetId &&
+        m.direction == BastionMessageDirection.outgoing &&
+        m.deliveryState == BastionDeliveryState.sent &&
+        !m.heardByMesh);
+    if (index < 0) return;
+    _messages[index] = _messages[index].copyWith(heardByMesh: true);
+    _notify();
   }
 
   void _setDelivery(int packetId, BastionDeliveryState state,
