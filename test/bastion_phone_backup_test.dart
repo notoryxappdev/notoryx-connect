@@ -41,13 +41,27 @@ class _Files implements PhoneBackupFiles {
   @override Future<String?> open() async => toOpen;
 }
 
-/// Stands in for the slow password hashing; the real encryption has its own tests.
-Future<String> _fakeEncrypt(String plain, String password) async => 'sealed:${plain.length}';
+/// Stand-ins for the slow password hashing; the real encryption has its own tests.
+Future<String> _fakeEncrypt(String plain, String password) async => jsonEncode(['sealed', password, plain]);
+Future<String> _fakeDecrypt(String encrypted, String password) async {
+  final parts = jsonDecode(encrypted) as List;
+  if (parts[1] != password) throw const FormatException('Wrong password or damaged backup.');
+  return parts[2] as String;
+}
 
-Widget _page(MeshtasticRadioCoordinator radio, PhoneBackupFiles files) => MaterialApp(
+Widget _page(MeshtasticRadioCoordinator radio, PhoneBackupFiles files,
+        {Future<String> Function(String, String) encrypt = _fakeEncrypt}) => MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: PhoneBackupPage(radio: radio, files: files, encrypt: _fakeEncrypt));
+    home: PhoneBackupPage(radio: radio, files: files, encrypt: encrypt, decrypt: _fakeDecrypt));
+
+final _passwordField = find.widgetWithText(TextField, 'Backup password (at least 12 characters)');
+final _confirmField = find.byKey(const Key('backup-confirm-password'));
+
+Future<void> _type(WidgetTester tester, String password, [String? again]) async {
+  await tester.enterText(_passwordField, password);
+  await tester.enterText(_confirmField, again ?? password);
+}
 
 /// Lets the backup export (real async storage) finish, then the page update.
 Future<void> _settle(WidgetTester tester, bool Function() done) async {
@@ -144,17 +158,20 @@ void main() {
     expect(find.byKey(const Key('backup-save-device')), findsOneWidget);
     expect(find.text('Share backup file'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'correct horse battery');
+    await _type(tester, 'correct horse battery');
     await tester.tap(find.text('Save backup to phone'));
     await tester.pump();
     await _settle(tester, () => files.saved != null);
 
     expect(files.savedName, matches(RegExp(r'^notoryx-phone-backup-\d{4}-\d{2}-\d{2}\.json$')));
     expect(files.shared, isNull, reason: 'saving does not open the share sheet');
-    expect(files.saved, startsWith('sealed:'), reason: 'what is saved is the encrypted text');
+    expect(await _fakeDecrypt(files.saved!, 'correct horse battery'), contains('gate'),
+        reason: 'what is saved is the encrypted backup');
+    expect(find.textContaining('Checked: this file opens with your password.'), findsOneWidget);
     expect(find.textContaining('Backup saved.'), findsOneWidget);
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty,
-        reason: 'the password is cleared after use');
+    for (final field in [_passwordField, _confirmField]) {
+      expect(tester.widget<TextField>(field).controller!.text, isEmpty, reason: 'passwords are cleared after use');
+    }
   });
 
   testWidgets('phones that cannot save to a folder only offer sharing', (tester) async {
@@ -171,12 +188,12 @@ void main() {
     addTearDown(radio.dispose);
     final files = _Files(pickFolder: false);
     await tester.pumpWidget(_page(radio, files));
-    await tester.enterText(find.byType(TextField), 'short');
+    await _type(tester, 'short');
     await tester.tap(find.text('Save backup to phone'));
     await tester.pumpAndSettle();
     expect(find.text('Use at least 12 characters for the backup password.'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'correct horse battery');
+    await _type(tester, 'correct horse battery');
     await tester.tap(find.text('Save backup to phone'));
     await tester.pump();
     await _settle(tester, () => find.byType(CircularProgressIndicator).evaluate().isEmpty);
@@ -187,13 +204,68 @@ void main() {
         reason: 'the old message is cleared');
   });
 
+  testWidgets('a backup needs the password typed twice the same', (tester) async {
+    await seed();
+    final radio = MeshtasticRadioCoordinator();
+    addTearDown(radio.dispose);
+    final files = _Files();
+    await tester.pumpWidget(_page(radio, files));
+    await _type(tester, 'correct horse battery', 'Correct horse battery');
+    await tester.tap(find.text('Save backup to phone'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("The two passwords don't match."), findsOneWidget);
+    expect(files.saved, isNull);
+  });
+
+  testWidgets('a backup that does not reopen with its password is not saved', (tester) async {
+    await seed();
+    final radio = MeshtasticRadioCoordinator();
+    addTearDown(radio.dispose);
+    final files = _Files();
+    await tester.pumpWidget(_page(radio, files,
+        encrypt: (plain, password) async => jsonEncode(['sealed', '$password!', plain])));
+    await _type(tester, 'correct horse battery');
+    await tester.tap(find.text('Save backup to phone'));
+    await tester.pump();
+    await _settle(tester, () => find.byType(CircularProgressIndicator).evaluate().isEmpty);
+    expect(files.saved, isNull);
+    expect(files.shared, isNull);
+    expect(find.textContaining('did not open with this password'), findsOneWidget);
+  });
+
+  testWidgets('the eye shows and hides both password fields', (tester) async {
+    final radio = MeshtasticRadioCoordinator();
+    addTearDown(radio.dispose);
+    await tester.pumpWidget(_page(radio, _Files()));
+    bool hidden(Finder f) => tester.widget<EditableText>(find.descendant(of: f, matching: find.byType(EditableText))).obscureText;
+    expect(hidden(_passwordField), isTrue);
+    expect(hidden(_confirmField), isTrue);
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pump();
+    expect(hidden(_passwordField), isFalse);
+    expect(hidden(_confirmField), isFalse);
+    expect(find.byTooltip('Hide password'), findsOneWidget);
+  });
+
+  testWidgets('a wrong restore password explains what to check and keeps the file', (tester) async {
+    final radio = MeshtasticRadioCoordinator();
+    addTearDown(radio.dispose);
+    final files = _Files()..toOpen = await _fakeEncrypt('{}', 'correct horse battery');
+    await tester.pumpWidget(_page(radio, files));
+    await tester.enterText(_passwordField, 'Correct horse battery');
+    await tester.tap(find.text('Restore from file'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Check capitals, spaces'), findsOneWidget);
+    expect(find.textContaining('The backup file is unchanged.'), findsOneWidget);
+  });
+
   testWidgets('restore is refused while a radio is connected', (tester) async {
     final radio = MeshtasticRadioCoordinator();
     addTearDown(radio.dispose);
     radio.connection.beginConnect('Field Radio');
     final files = _Files()..toOpen = 'unused';
     await tester.pumpWidget(_page(radio, files));
-    await tester.enterText(find.byType(TextField), 'correct horse battery');
+    await tester.enterText(_passwordField, 'correct horse battery');
     await tester.tap(find.text('Restore from file'));
     await tester.pumpAndSettle();
     expect(find.text('Disconnect the radio before restoring phone data.'), findsOneWidget);

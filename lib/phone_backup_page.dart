@@ -23,6 +23,9 @@ Future<String> _decrypt((String, String) input) =>
 /// Encrypts phone backup text off the UI thread.
 Future<String> encryptPhoneBackup(String plain, String password) => compute(_encrypt, (plain, password));
 
+/// Decrypts phone backup text off the UI thread.
+Future<String> decryptPhoneBackup(String encrypted, String password) => compute(_decrypt, (encrypted, password));
+
 /// Saves and opens backup files; faked in tests.
 abstract interface class PhoneBackupFiles {
   /// Whether [saveToDevice] works here. Where it doesn't (iPhone), the share
@@ -86,19 +89,22 @@ class SystemPhoneBackupFiles implements PhoneBackupFiles {
 /// Passwords are never stored.
 class PhoneBackupPage extends StatefulWidget {
   const PhoneBackupPage({super.key, required this.radio, this.files = const SystemPhoneBackupFiles(),
-      this.encrypt = encryptPhoneBackup});
+      this.encrypt = encryptPhoneBackup, this.decrypt = decryptPhoneBackup});
   final MeshtasticRadioCoordinator radio;
   final PhoneBackupFiles files;
 
-  /// Encrypts the backup text with the password; tests pass a quick stand-in
-  /// for the slow password hashing.
+  /// Encrypt and decrypt backup text with the password; tests pass quick
+  /// stand-ins for the slow password hashing.
   final Future<String> Function(String plain, String password) encrypt;
+  final Future<String> Function(String encrypted, String password) decrypt;
   @override
   State<PhoneBackupPage> createState() => _PhoneBackupPageState();
 }
 
 class _PhoneBackupPageState extends State<PhoneBackupPage> {
   final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  bool _show = false;
   bool _busy = false;
   String? _status;
 
@@ -108,6 +114,8 @@ class _PhoneBackupPageState extends State<PhoneBackupPage> {
   void dispose() {
     _password.clear();
     _password.dispose();
+    _confirm.clear();
+    _confirm.dispose();
     super.dispose();
   }
 
@@ -124,6 +132,7 @@ class _PhoneBackupPageState extends State<PhoneBackupPage> {
     } finally {
       if (mounted) {
         _password.clear();
+        _confirm.clear();
         setState(() => _busy = false);
       }
     }
@@ -137,21 +146,34 @@ class _PhoneBackupPageState extends State<PhoneBackupPage> {
     return password;
   }
 
+  /// Whether [encrypted] opens with [password] and gives back [plain].
+  Future<bool> _reopens(String encrypted, String password, String plain) async {
+    try {
+      return await widget.decrypt(encrypted, password) == plain;
+    } on FormatException {
+      return false;
+    }
+  }
+
   /// Encrypts a backup, then saves it to a folder ([toDevice]) or shares it.
+  /// The password is typed twice, and the new file is opened again with it
+  /// before it is saved, so a backup can't be locked by a typo.
   Future<void> _backup({required bool toDevice}) => _run(() async {
     final password = _checkedPassword();
+    if (_confirm.text != password) throw FormatException(l.pbMismatch);
     final plain = await BastionPhoneBackup().export();
     final encrypted = await widget.encrypt(plain, password);
+    if (!await _reopens(encrypted, password, plain)) throw StateError(l.pbVerifyFailed);
     final day = DateTime.now().toIso8601String().substring(0, 10);
     final name = 'notoryx-phone-backup-$day.json';
     if (toDevice) {
       final saved = await widget.files.saveToDevice(name, encrypted);
-      if (saved && mounted) setState(() => _status = l.pbSaved);
+      if (saved && mounted) setState(() => _status = '${l.pbVerified} ${l.pbSaved}');
       return;
     }
     await widget.files.save(name, encrypted);
     if (mounted) {
-      setState(() => _status = l.pbCreated);
+      setState(() => _status = '${l.pbVerified} ${l.pbCreated}');
     }
   });
 
@@ -162,7 +184,14 @@ class _PhoneBackupPageState extends State<PhoneBackupPage> {
     final password = _checkedPassword();
     final encrypted = await widget.files.open();
     if (encrypted == null) return;
-    final plain = await compute(_decrypt, (encrypted, password));
+    final String plain;
+    try {
+      plain = await widget.decrypt(encrypted, password);
+    } on FormatException catch (error) {
+      // The file opened as a backup but the password didn't fit it.
+      if (error.message == 'Wrong password or damaged backup.') throw FormatException(l.pbWrongPassword);
+      rethrow;
+    }
     final (summary, values) = BastionPhoneBackup.parse(plain);
     if (!mounted) return;
     final confirmed = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
@@ -193,9 +222,18 @@ class _PhoneBackupPageState extends State<PhoneBackupPage> {
       body: ListView(padding: const EdgeInsets.all(16).safeBottom(context), children: [
         Text(l.pbIntro),
         const SizedBox(height: 16),
-        TextField(controller: _password, obscureText: true, enableSuggestions: false,
+        TextField(controller: _password, obscureText: !_show, enableSuggestions: false,
             autocorrect: false, enabled: !_busy,
             decoration: InputDecoration(labelText: l.pbPassword,
+                border: const OutlineInputBorder(),
+                suffixIcon: IconButton(key: const Key('backup-show-password'),
+                    tooltip: _show ? l.pbHidePassword : l.pbShowPassword,
+                    onPressed: () => setState(() => _show = !_show),
+                    icon: Icon(_show ? Icons.visibility_off : Icons.visibility)))),
+        const SizedBox(height: 12),
+        TextField(key: const Key('backup-confirm-password'), controller: _confirm, obscureText: !_show,
+            enableSuggestions: false, autocorrect: false, enabled: !_busy,
+            decoration: InputDecoration(labelText: l.pbConfirmPassword,
                 border: const OutlineInputBorder())),
         const SizedBox(height: 12),
         if (widget.files.canSaveToDevice) ...[
