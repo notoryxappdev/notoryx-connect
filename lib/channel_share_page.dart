@@ -415,7 +415,7 @@ class _TeamSharePageState extends State<TeamSharePage> {
           );
           final code = team.encode();
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16).safeBottom(context),
             children: [
               Text(l.teamIntro),
               const SizedBox(height: 16),
