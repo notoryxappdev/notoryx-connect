@@ -1,6 +1,6 @@
 {
   "package": "com.bastionmesh.connect",
-  "certificateSha256": "aad7ff2f53688f46f00761e2663eadf9f68ebfc139d0c4e9d4ca6025201801de",
+  "certificateSha256": "be16cd73c52c12192c773ab0388bdfc6701e53a386dfc8a37c3385dbec58cbca",
   "permissions": [
     "android.permission.ACCESS_COARSE_LOCATION",
     "android.permission.ACCESS_FINE_LOCATION",
