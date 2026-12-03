@@ -626,6 +626,10 @@ class _DrivePageState extends State<DrivePage> {
             ),
             Text(l.drvNodes(s.nodes, s.directNodes, s.newNodes)),
             Text(l.drvSquares(s.squares, s.bestSnr?.toStringAsFixed(1) ?? '—')),
+            Text(
+              _settingsText(trip.settings),
+              key: const ValueKey('drive-settings'),
+            ),
           ],
         ),
       ),
@@ -653,6 +657,46 @@ class _DrivePageState extends State<DrivePage> {
         },
       );
 
+  /// The settings a drive was recorded on, as one line, such as
+  /// "US · LongFast · slot 20 · Hikers".
+  String _settingsText(DriveRadioSettings? s) {
+    if (s == null) return l.drvSettingsUnknown;
+    final slot = s.slot;
+    return [
+      if (s.region != null) s.region!,
+      if (s.preset != null) s.preset!,
+      if (slot != null && slot > 0) l.drvSlot(slot),
+      if (s.channel != null && s.channel != s.preset) s.channel!,
+    ].join(' · ');
+  }
+
+  /// Filters saved drives by the settings they were recorded on.
+  Widget _settingsChips(Set<String> kinds, String? filter) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: NxSpace.xs),
+    child: Semantics(
+      container: true,
+      label: l.drvSettingsFilter,
+      child: Wrap(
+        spacing: NxSpace.xs,
+        runSpacing: NxSpace.xs,
+        children: [
+          ChoiceChip(
+            key: const ValueKey('drive-filter-all'),
+            label: Text(l.drvSettingsAll),
+            selected: filter == null,
+            onSelected: (_) => setState(() => _settingsFilter = null),
+          ),
+          for (final k in kinds.toList()..sort())
+            ChoiceChip(
+              label: Text(k),
+              selected: filter == k,
+              onSelected: (_) => setState(() => _settingsFilter = k),
+            ),
+        ],
+      ),
+    ),
+  );
+
   Widget _tripTile(BuildContext context, DriveTrip t, BastionUnits units) {
     final s = log.summary(t.id);
     return Card(
@@ -663,7 +707,8 @@ class _DrivePageState extends State<DrivePage> {
         title: Text(t.name),
         subtitle: Text(
           '${l.drvStats(BastionUnitFormat.distance(s.meters, units), TrackLogPage.duration(s.duration), s.readings)}\n'
-          '${l.drvNodes(s.nodes, s.directNodes, s.newNodes)}',
+          '${l.drvNodes(s.nodes, s.directNodes, s.newNodes)}\n'
+          '${_settingsText(t.settings)}',
         ),
         isThreeLine: true,
         onTap: () => setState(() {

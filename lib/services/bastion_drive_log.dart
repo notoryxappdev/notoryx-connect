@@ -695,13 +695,7 @@ class BastionDriveLog extends ChangeNotifier {
       for (final t in open) {
         final end = _lastActivity(t);
         await _store.endTrip(t.id, end);
-        _trips[_trips.indexOf(t)] = DriveTrip(
-          id: t.id,
-          name: t.name,
-          started: t.started,
-          ended: end,
-          radio: t.radio,
-        );
+        _trips[_trips.indexOf(t)] = t.copyWith(ended: end);
       }
       await _importOldReadings();
     } catch (e) {
