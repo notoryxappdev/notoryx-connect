@@ -61,6 +61,7 @@ String _sendFailureLabel(BuildContext context, int code) {
     BastionSendFailure.rateLimited => l.deliveryWhyRateLimited,
     BastionSendFailure.rejected => l.deliveryWhyRejected,
     BastionSendFailure.radioError => l.deliveryWhyRadioError,
+    BastionSendFailure.disconnected => l.deliveryWhyDisconnected,
     BastionSendFailure.unknown => l.deliveryWhyUnknown(code),
   };
 }

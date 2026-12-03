@@ -265,6 +265,34 @@ void main() {
       });
     });
 
+    group('radio disconnects', () {
+      test('a direct message still waiting is not confirmed, with why', () async {
+        await messaging.sendText(text: 'hi', destination: 0x55);
+        await messaging.sendText(text: 'all', destination: MeshtasticTextCodec.broadcastNode);
+        connection.disconnect();
+        final dm = messaging.messages.first;
+        expect(dm.deliveryState, BastionDeliveryState.failed);
+        expect(BastionSendFailure.fromCode(dm.failureCode!), BastionSendFailure.disconnected);
+        expect(messaging.messages.last.deliveryState, BastionDeliveryState.sent,
+            reason: 'a channel message has no receipt to wait for');
+      });
+
+      test('a delivered message is left alone', () async {
+        await messaging.sendText(text: 'hi', destination: 0x55);
+        await receive(_ack(0x55, 42));
+        messaging.markUnconfirmed();
+        expect(messaging.messages.single.deliveryState, BastionDeliveryState.delivered);
+      });
+
+      test('a receipt that turns up later still counts', () async {
+        await messaging.sendText(text: 'hi', destination: 0x55);
+        messaging.markUnconfirmed();
+        await receive(_ack(0x55, 42, proof: pb.MeshPacket_AckProofStatus.ACK_PROOF_VALID));
+        expect(messaging.messages.single.deliveryState, BastionDeliveryState.delivered);
+        expect(messaging.messages.single.failureCode, isNull);
+      });
+    });
+
     test('a failure from the recipient keeps its reason', () async {
       await messaging.sendText(text: 'hi', destination: 0x55);
       await receive(_ack(0x55, 42, error: 35)); // PKI_UNKNOWN_PUBKEY

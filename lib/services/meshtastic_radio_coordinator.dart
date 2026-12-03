@@ -2723,7 +2723,10 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
     unawaited(_telemetryHistory.flush());
     await _pauseDrive(BastionText.l.drvPausedRadio);
     final messaging = _messaging;
-    if (messaging != null) _syncMessageSnapshot(messaging);
+    if (messaging != null) {
+      messaging.markUnconfirmed();
+      _syncMessageSnapshot(messaging);
+    }
     await _nodeSubscription?.cancel();
     _nodeSubscription = null;
     await _nodeVaultSubscription?.cancel();

@@ -28,6 +28,7 @@ void main() {
 
   test('codes from newer firmware read as unknown', () {
     expect(BastionSendFailure.fromCode(40), BastionSendFailure.unknown);
+    expect(BastionSendFailure.fromCode(BastionSendFailure.disconnectedCode), BastionSendFailure.disconnected);
     expect(BastionSendFailure.fromCode(0), BastionSendFailure.unknown);
   });
 }

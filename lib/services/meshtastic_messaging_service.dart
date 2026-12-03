@@ -13,6 +13,7 @@ import 'bastion_chat_message.dart';
 import 'bastion_bot_guard.dart';
 import 'bastion_history_limit.dart';
 import 'bastion_message_archive.dart';
+import 'bastion_send_failure.dart';
 import 'bastion_radio_history.dart';
 import 'meshtastic_connection_controller.dart';
 import 'meshtastic_phoneapi_codec.dart';
@@ -529,6 +530,33 @@ class MeshtasticMessagingService {
 
   void _onConnectionChanged() {
     if (connection.isReady) unawaited(flush());
+    if (connection.state == MeshtasticConnectionState.disconnected ||
+        connection.state == MeshtasticConnectionState.error) {
+      markUnconfirmed();
+    }
+  }
+
+  /// Direct messages still waiting for a receipt when the radio goes away
+  /// become "not delivered" with the reason [BastionSendFailure.disconnected]:
+  /// their receipt can no longer reach this phone. One that turns up after
+  /// a reconnect still counts.
+  void markUnconfirmed() {
+    var changed = false;
+    for (var i = 0; i < _messages.length; i++) {
+      final m = _messages[i];
+      if (m.direction != BastionMessageDirection.outgoing ||
+          m.isBroadcast ||
+          m.deliveryState != BastionDeliveryState.sent ||
+          _fetchingKey.contains(m.packetId)) {
+        continue;
+      }
+      _messages[i] = m.copyWith(
+        deliveryState: BastionDeliveryState.failed,
+        failureCode: BastionSendFailure.disconnectedCode,
+      );
+      changed = true;
+    }
+    if (changed) _notify();
   }
 
   /// Routing.Error PKI_SEND_FAIL_PUBLIC_KEY: this radio has no key for the

@@ -34,8 +34,16 @@ enum BastionSendFailure {
   /// Our radio couldn't transmit at all.
   radioError,
 
+  /// The radio went away before a receipt came back; it may still have
+  /// arrived. Set by the app, not the firmware: see [disconnectedCode].
+  disconnected,
+
   /// A code this build doesn't know, e.g. from newer firmware.
   unknown;
+
+  /// Saved as the failure code when the radio disconnected before a
+  /// receipt. Negative, so it never clashes with a firmware code.
+  static const disconnectedCode = -1;
 
   /// The cause for [code]; [unknown] for codes this build doesn't know.
   static BastionSendFailure fromCode(int code) => switch (code) {
@@ -51,6 +59,7 @@ enum BastionSendFailure {
         35 => theyLackYourKey, // PKI_UNKNOWN_PUBKEY
         38 => rateLimited, // RATE_LIMIT_EXCEEDED
         39 => noKey, // PKI_SEND_FAIL_PUBLIC_KEY
+        disconnectedCode => disconnected,
         _ => unknown,
       };
 }
