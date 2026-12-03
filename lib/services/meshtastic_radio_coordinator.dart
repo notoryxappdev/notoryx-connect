@@ -1646,7 +1646,10 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
       }
       await messaging.flush();
       unawaited(_startSharing());
-      if (nodeNum != null && nodeNum != 0) _startFieldAlerts(nodeNum);
+      if (nodeNum != null && nodeNum != 0) {
+        _startFieldAlerts(nodeNum);
+        unawaited(_resumeDrive(nodeNum));
+      }
 
       _nodes = nodeDatabase.nodes;
       _syncMessageSnapshot(messaging);

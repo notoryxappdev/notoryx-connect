@@ -850,6 +850,7 @@ class BastionDriveLog extends ChangeNotifier {
     final trip = current;
     final accuracy = fix.accuracyMeters;
     if (trip == null ||
+        _paused ||
         error != null ||
         accuracy == null ||
         !accuracy.isFinite ||
