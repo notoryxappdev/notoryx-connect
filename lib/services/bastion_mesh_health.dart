@@ -20,6 +20,10 @@ class MeshHealthSummary {
     required this.messagesLastHour,
     required this.messagesLastDay,
     required this.busiest,
+    this.messageHops = const {},
+    this.viaInternet = 0,
+    this.sentLastDay = 0,
+    this.sentReached = 0,
   });
 
   /// How busy the channel is, in percent, as this radio hears it (or the
@@ -44,6 +48,19 @@ class MeshHealthSummary {
 
   final int messagesLastHour;
   final int messagesLastDay;
+
+  /// Messages received over the air in the last day, by how many relays
+  /// they came through: 0 = heard directly. Replays and messages that came
+  /// over the internet are left out.
+  final Map<int, int> messageHops;
+
+  /// Messages received in the last day that came over the internet (MQTT).
+  final int viaInternet;
+
+  /// Messages this radio sent in the last day, and how many of them another
+  /// radio repeated or the recipient confirmed.
+  final int sentLastDay;
+  final int sentReached;
 
   /// Nodes reporting the highest transmit airtime, highest first.
   final List<({int node, double airUtilTx})> busiest;
@@ -96,6 +113,20 @@ class MeshHealthSummary {
       signal[b] = (signal[b] ?? 0) + 1;
     }
     final real = [for (final m in messages) if (!m.isReaction) m];
+    final lastDay = [for (final m in real) if (now.difference(m.timestamp) <= const Duration(days: 1)) m];
+    final messageHops = <int, int>{};
+    var viaInternet = 0, sent = 0, reached = 0;
+    for (final m in lastDay) {
+      if (m.direction == BastionMessageDirection.outgoing) {
+        if (m.deliveryState == BastionDeliveryState.queued || m.deliveryState == BastionDeliveryState.held) continue;
+        sent++;
+        if (m.heardByMesh || m.deliveryState == BastionDeliveryState.delivered) reached++;
+      } else if (m.viaMqtt) {
+        viaInternet++;
+      } else if (!m.replayed && m.hops != null) {
+        messageHops[m.hops!] = (messageHops[m.hops!] ?? 0) + 1;
+      }
+    }
     final busiest = [
       for (final MapEntry(:key, :value) in telemetry.entries)
         if (value.airUtilTx != null) (node: key, airUtilTx: value.airUtilTx!),
@@ -112,6 +143,10 @@ class MeshHealthSummary {
       messagesLastHour: real.where((m) => now.difference(m.timestamp) <= const Duration(hours: 1)).length,
       messagesLastDay: real.where((m) => now.difference(m.timestamp) <= const Duration(days: 1)).length,
       busiest: busiest.take(5).toList(),
+      messageHops: messageHops,
+      viaInternet: viaInternet,
+      sentLastDay: sent,
+      sentReached: reached,
     );
   }
 

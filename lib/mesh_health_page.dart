@@ -93,6 +93,43 @@ class MeshHealthPage extends StatelessWidget {
                 NxStatTile(label: l.mhMsgsHour, value: '${h.messagesLastHour}'),
                 NxStatTile(label: l.mhMsgsDay, value: '${h.messagesLastDay}'),
               ]),
+              if (h.sentLastDay > 0) ...[
+                const SizedBox(height: NxSpace.xs),
+                NxStatRow(children: [
+                  NxStatTile(
+                    key: const ValueKey('mh-sent-reached'),
+                    label: l.mhSentReached,
+                    value: l.mhOfTotal(h.sentReached, h.sentLastDay),
+                    tone: h.sentReached * 2 >= h.sentLastDay ? NxTone.success : NxTone.warning,
+                  ),
+                ]),
+              ],
+              if (h.messageHops.isNotEmpty || h.viaInternet > 0) ...[
+                const SizedBox(height: NxSpace.xs),
+                Card(
+                  key: const ValueKey('mh-message-hops'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(NxSpace.md),
+                    child: Builder(builder: (context) {
+                      final total = h.messageHops.values.fold(0, (a, b) => a + b) + h.viaInternet;
+                      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(l.mhMessageHops, style: Theme.of(context).textTheme.titleSmall),
+                        Text(l.mhMessageHopsHelp, style: Theme.of(context).textTheme.bodySmall),
+                        const SizedBox(height: NxSpace.xs),
+                        for (final hop in (h.messageHops.keys.toList()..sort()))
+                          _Bar(
+                            label: hop == 0 ? l.mhHopDirect : l.mhHops(hop),
+                            count: h.messageHops[hop]!,
+                            total: total,
+                            spoken: l.mhBarMessages,
+                          ),
+                        if (h.viaInternet > 0)
+                          _Bar(label: l.mhViaInternet, count: h.viaInternet, total: total, spoken: l.mhBarMessages),
+                      ]);
+                    }),
+                  ),
+                ),
+              ],
               NxSectionLabel(l.mhNodes),
               NxStatRow(children: [
                 NxStatTile(label: l.mhHeard2h, value: '${h.activeNodes}', tone: NxTone.success),
@@ -208,17 +245,21 @@ class _Gauge extends StatelessWidget {
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.label, required this.count, required this.total, this.detail});
+  const _Bar({required this.label, required this.count, required this.total, this.detail, this.spoken});
   final String label;
   final String? detail;
   final int count;
   final int total;
 
+  /// What a screen reader says, from the label, count and total; nodes by
+  /// default.
+  final String Function(String label, int count, int total)? spoken;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
-      label: '$label: $count of $total nodes',
+      label: (spoken ?? AppLocalizations.of(context).mhBarNodes)(label, count, total),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
