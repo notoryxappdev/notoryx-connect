@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -424,6 +423,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deliverySent => 'Sent';
+
+  @override
+  String get deliveryHeardByMesh => 'Heard by mesh';
+
+  @override
+  String get deliveryWhyNoRelay =>
+      'No other radio repeated it. Nobody may be in range: move higher or closer to a repeater, then send again.';
+
+  @override
+  String get deliveryAskingForKey =>
+      'Asked them for their key. Sending again in a moment.';
+
+  @override
+  String get deliveryWhyDisconnected =>
+      'Not confirmed: the radio disconnected before a receipt came back. It may still have arrived.';
+
+  @override
+  String get whyTitle => 'Why didn\'t it arrive?';
+
+  @override
+  String get whyTryThis => 'Try this';
+
+  @override
+  String get whyNeverHeard => 'Your radio has never heard them.';
+
+  @override
+  String get whyDirect => 'Heard directly, no relays.';
+
+  @override
+  String get whyKeyKnown => 'Your radio has their key.';
+
+  @override
+  String get whyKeyUnknown => 'Your radio doesn\'t have their key yet.';
+
+  @override
+  String get whyTipKey =>
+      'Wait until their radio shows up in Nodes again so your radio learns their key, then send again.';
+
+  @override
+  String get whyTipTheirKey =>
+      'Their radio doesn\'t know yours yet. Send them a channel message so your radio is heard, then try again.';
+
+  @override
+  String get whyTipAway =>
+      'They haven\'t been heard lately. Their radio may be off or out of range; try again later.';
+
+  @override
+  String get whyTipFar =>
+      'They are several relays away. Move higher or closer to a repeater.';
+
+  @override
+  String get whyTipWeak =>
+      'Their signal is weak. Move higher, go outside, or point the antenna straight up.';
+
+  @override
+  String get whyTipWait =>
+      'Your radio hit its sending limit. Wait a few minutes, then send again.';
+
+  @override
+  String get whyTipDisconnected =>
+      'Reconnect the radio. If a receipt turns up, the message changes to Delivered by itself.';
+
+  @override
+  String get whyTipRetry =>
+      'Send it again. Mesh messages sometimes collide with other traffic.';
+
+  @override
+  String whyLastHeard(String ago) {
+    return 'Last heard $ago.';
+  }
+
+  @override
+  String whyHops(int hops) {
+    return '$hops relays away.';
+  }
+
+  @override
+  String whySnr(String snr) {
+    return 'Signal to noise $snr dB.';
+  }
 
   @override
   String get deliveryDelivered => 'Delivered';
@@ -972,6 +1051,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodesPort => 'Port';
 
   @override
+  String get nodesLinkTcp => 'TCP';
+
+  @override
+  String get nodesLinkWebSocket => 'WebSocket';
+
+  @override
+  String get nodesWebSocketHelp =>
+      'Firmware 2.8.3 or newer on ESP32 radios and Linux nodes. Usually port 80.';
+
+  @override
   String get nodesPortHelp => 'Meshtastic uses 4403';
 
   @override
@@ -1271,6 +1360,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get setWidgetSub =>
       'Off: the widget shows only how many messages are unread. On: it also shows the sender and text, which anyone holding the phone can see.';
+
+  @override
+  String get setWidgetTrack => 'Track a node';
+
+  @override
+  String get setWidgetTrackSub =>
+      'Show one node\'s status at a glance on the widget.';
+
+  @override
+  String get setWidgetTrackNone => 'No node selected';
+
+  @override
+  String get setWidgetTrackTitle => 'Track a node on the widget';
+
+  @override
+  String get setWidgetTrackClear => 'No tracking';
 
   @override
   String get setDemoSub =>
@@ -3499,6 +3604,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pbCreate => 'Create backup file';
 
   @override
+  String get pbSaveToPhone => 'Save backup to phone';
+
+  @override
+  String get pbShareBackup => 'Share backup file';
+
+  @override
+  String get pbSaved =>
+      'Backup saved. To move to a new phone, copy the file off this one too. Keep the password separately; it cannot be recovered.';
+
+  @override
+  String get rbPasteFirst =>
+      'Paste the saved encrypted backup into the box first.';
+
+  @override
+  String get pbShowPassword => 'Show password';
+
+  @override
+  String get pbHidePassword => 'Hide password';
+
+  @override
+  String get pbConfirmPassword => 'Type the password again (new backups only)';
+
+  @override
+  String get pbMismatch =>
+      'The two passwords don\'t match. Type them again; the backup only opens with the exact password.';
+
+  @override
+  String get pbVerifyFailed =>
+      'The new backup did not open with this password, so it was not saved. Try again.';
+
+  @override
+  String get pbVerified => 'Checked: this file opens with your password.';
+
+  @override
+  String get pbWrongPassword =>
+      'That password doesn\'t open this backup. Check capitals, spaces and look-alike characters (0 and O, 1 and l), then try again. The backup file is unchanged.';
+
+  @override
   String get pbRestore => 'Restore from file';
 
   @override
@@ -5704,6 +5847,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mhMsgsHour => 'Messages, last hour';
 
   @override
+  String get mhSentReached => 'Your messages that reached the mesh (24 h)';
+
+  @override
+  String get mhMessageHops => 'How far messages travel (24 h)';
+
+  @override
+  String get mhMessageHopsHelp =>
+      'Messages you received, by how many relays they came through.';
+
+  @override
+  String get mhViaInternet => 'Internet';
+
+  @override
+  String mhOfTotal(int count, int total) {
+    return '$count of $total';
+  }
+
+  @override
+  String mhBarNodes(String label, int count, int total) {
+    return '$label: $count of $total nodes';
+  }
+
+  @override
+  String mhBarMessages(String label, int count, int total) {
+    return '$label: $count of $total messages';
+  }
+
+  @override
   String get mhMsgsDay => 'Messages, last day';
 
   @override
@@ -5878,7 +6049,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trcRunning => 'Tracing… up to 60 s';
 
   @override
+  String get trcHistTitle => 'Past traces';
+
+  @override
+  String get trcHistClear => 'Clear';
+
+  @override
+  String get trcHistNoAnswer => 'No answer';
+
+  @override
+  String get trcHistChanged => 'route changed';
+
+  @override
+  String trcHistAnswered(int answered, int total) {
+    return 'Answered $answered of $total times.';
+  }
+
+  @override
+  String trcHistSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
   String get trcRun => 'Run traceroute';
+
+  @override
+  String get trcFindingBreak => 'Finding where the path stops…';
+
+  @override
+  String trcPathStops(int hops, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hops,
+      locale: localeName,
+      other: 'The last $hops of $total hops did not answer.',
+      one: 'The last hop of $total did not answer.',
+    );
+    return 'No reply from the node, so its last route was traced relay by relay. $_temp0 Above is the part that still works.';
+  }
 
   @override
   String get trcHelp =>
@@ -7957,6 +8164,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drvStop => 'Stop drive';
 
   @override
+  String get drvPausedTitle => 'Drive paused';
+
+  @override
+  String get drvPausedRadio =>
+      'The radio disconnected. The drive carries on by itself when it reconnects.';
+
+  @override
+  String get drvPausedLocation =>
+      'Location stopped. Open the drive screen to carry on.';
+
+  @override
+  String drvPausedName(String name) {
+    return 'Paused: $name';
+  }
+
+  @override
+  String get drvPausedBanner =>
+      'Nothing is saved until the radio is back. The drive carries on by itself when this radio reconnects, or finish it now.';
+
+  @override
+  String get drvResume => 'Resume drive';
+
+  @override
+  String get drvFinish => 'Finish drive';
+
+  @override
   String get drvRecording => 'Recording';
 
   @override
@@ -8028,6 +8261,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String drvNewNodeEver(String node) {
     return 'Never heard on a drive before: $node';
   }
+
+  @override
+  String get drvSettingsUnknown => 'Radio settings not recorded';
+
+  @override
+  String drvSlot(int slot) {
+    return 'slot $slot';
+  }
+
+  @override
+  String get drvSettingsAll => 'All settings';
+
+  @override
+  String get drvSettingsFilter => 'Show drives recorded on';
+
+  @override
+  String get drvDrivingView => 'Driving view';
+
+  @override
+  String get drvDrivingNone => 'No drive is running.';
+
+  @override
+  String get drvDrivingAwake => 'The screen stays on while this view is open.';
+
+  @override
+  String get drvStatTime => 'Time';
+
+  @override
+  String get drvStatDistance => 'Distance';
+
+  @override
+  String get drvStatReadings => 'Readings';
+
+  @override
+  String get drvStatNodes => 'Nodes heard';
+
+  @override
+  String get drvStatNew => 'New nodes';
+
+  @override
+  String get drvStatBestSnr => 'Best SNR';
+
+  @override
+  String get drvOpacity => 'Square opacity';
+
+  @override
+  String get drvRecenter => 'Center';
+
+  @override
+  String get drvSpotTitle => 'Test signal here';
+
+  @override
+  String get drvSpotSub =>
+      'Sends one small packet that can\'t be relayed to a node you pick and waits up to 30 s for its answer. A direct answer proves both radios reach each other from where you are. Works with or without a drive.';
+
+  @override
+  String get drvSpotNotConnected => 'Connect to a radio to test the signal.';
+
+  @override
+  String get drvSpotNone => 'No node heard directly in the last 2 hours.';
+
+  @override
+  String drvSpotTwoWay(String node) {
+    return '$node answered directly: two-way here.';
+  }
+
+  @override
+  String drvSpotRelayed(String node) {
+    return '$node answered through another node.';
+  }
+
+  @override
+  String drvSpotNoAnswer(String node) {
+    return 'No answer from $node.';
+  }
+
+  @override
+  String get drvAutoStart => 'Start a drive when the radio connects';
+
+  @override
+  String get drvAutoStartSub =>
+      'Off by default. Needs location access. A drive already open carries on instead.';
 
   @override
   String get drvSaved => 'Saved drives';
@@ -8435,4 +8750,175 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cpExactNeedsKey => 'private channels only';
+
+  @override
+  String get drvCovTitle => 'Share with the coverage map';
+
+  @override
+  String get drvCovSwitch => 'Coverage sharing';
+
+  @override
+  String get drvCovSwitchOff => 'Off. Nothing from your drives is sent.';
+
+  @override
+  String get drvCovSwitchOn =>
+      'On. A drive is sent only when you press Upload.';
+
+  @override
+  String get drvCovConsentTitle => 'Turn on coverage sharing?';
+
+  @override
+  String get drvCovConsentSends =>
+      'Sent when you upload a drive: areas about 1 km across where your radio heard a node directly, the quarter hour it happened, the signal strength, and that node\'s number.';
+
+  @override
+  String get drvCovConsentNever =>
+      'Never sent: your route, exact positions, messages, or your radio\'s identity.';
+
+  @override
+  String drvCovConsentEnds(int count) {
+    return 'The first and last $count areas of every drive are left out, so where you start and stop stays off the map.';
+  }
+
+  @override
+  String get drvCovConsentPublic =>
+      'The map is public. You can erase everything you uploaded at any time.';
+
+  @override
+  String get drvCovTurnOn => 'Turn on';
+
+  @override
+  String get drvCovNotNow => 'Not now';
+
+  @override
+  String drvCovReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count areas ready to send.',
+      one: '1 area ready to send.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drvCovNothing =>
+      'Nothing to send from this drive. It may be too short, too old, or nothing was heard directly.';
+
+  @override
+  String drvCovLeftOut(int ends, int relayed) {
+    return 'Left out: $ends readings at the start and end, $relayed passed on by other nodes.';
+  }
+
+  @override
+  String get drvCovUnavailable =>
+      'Coverage areas can\'t be worked out on this device.';
+
+  @override
+  String get drvCovName => 'Mapper name (optional)';
+
+  @override
+  String get drvCovNameHelp =>
+      'Shown to map members beside your uploads. Leave empty to stay unnamed.';
+
+  @override
+  String get drvCovUpload => 'Upload this drive';
+
+  @override
+  String drvCovUploaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uploaded. The map stored $count readings.',
+      one: 'Uploaded. The map stored 1 reading.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String drvCovSent(String date) {
+    return 'Last uploaded $date';
+  }
+
+  @override
+  String get drvCovOffline =>
+      'Couldn\'t reach the map. Check your internet connection and try again.';
+
+  @override
+  String get drvCovRefused =>
+      'The map didn\'t accept the upload. Try again later.';
+
+  @override
+  String get drvCovCopyLink => 'Copy map address';
+
+  @override
+  String get drvCovLinkCopied => 'Map address copied';
+
+  @override
+  String get drvCovErase => 'Erase my uploads';
+
+  @override
+  String get drvCovEraseQ => 'Erase everything you uploaded?';
+
+  @override
+  String get drvCovEraseBody =>
+      'This removes every reading this phone sent to the coverage map. It can\'t be undone.';
+
+  @override
+  String drvCovErased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erased $count readings from the map.',
+      one: 'Erased 1 reading from the map.',
+      zero: 'Nothing of yours was on the map.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drvCovEraseFailed =>
+      'Couldn\'t erase. Check your internet connection and try again.';
+
+  @override
+  String get drvCovSwitchOnAuto => 'On. Every drive is sent when it ends.';
+
+  @override
+  String get drvCovAuto => 'Always upload when a drive ends';
+
+  @override
+  String get drvCovAutoSub =>
+      'No question after each drive. The start and end are still left out.';
+
+  @override
+  String drvCovUploadAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Upload $count unsent drives',
+      one: 'Upload 1 unsent drive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String drvCovAllUploaded(int drives, int count) {
+    return 'Done. Drives uploaded: $drives. Readings stored: $count.';
+  }
+
+  @override
+  String get drvCovAskTitle => 'Upload this drive to the coverage map?';
+
+  @override
+  String get drvCovAskBody => 'The start and end of the drive are left out.';
+
+  @override
+  String get drvCovAskUpload => 'Upload';
+
+  @override
+  String get pdCoverage => 'Coverage sharing';
+
+  @override
+  String get pdCoverageSub =>
+      'When you upload a drive, areas about 1 km across where the mesh was heard go to the NOTORYX coverage map. Your route and exact positions are never sent. Switch it on the Drive screen.';
 }

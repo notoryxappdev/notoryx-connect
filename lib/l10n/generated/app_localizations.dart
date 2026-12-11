@@ -762,6 +762,132 @@ abstract class AppLocalizations {
   /// **'Sent'**
   String get deliverySent;
 
+  /// No description provided for @deliveryHeardByMesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard by mesh'**
+  String get deliveryHeardByMesh;
+
+  /// No description provided for @deliveryWhyNoRelay.
+  ///
+  /// In en, this message translates to:
+  /// **'No other radio repeated it. Nobody may be in range: move higher or closer to a repeater, then send again.'**
+  String get deliveryWhyNoRelay;
+
+  /// No description provided for @deliveryAskingForKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked them for their key. Sending again in a moment.'**
+  String get deliveryAskingForKey;
+
+  /// No description provided for @deliveryWhyDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed: the radio disconnected before a receipt came back. It may still have arrived.'**
+  String get deliveryWhyDisconnected;
+
+  /// No description provided for @whyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why didn\'t it arrive?'**
+  String get whyTitle;
+
+  /// No description provided for @whyTryThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Try this'**
+  String get whyTryThis;
+
+  /// No description provided for @whyNeverHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Your radio has never heard them.'**
+  String get whyNeverHeard;
+
+  /// No description provided for @whyDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard directly, no relays.'**
+  String get whyDirect;
+
+  /// No description provided for @whyKeyKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your radio has their key.'**
+  String get whyKeyKnown;
+
+  /// No description provided for @whyKeyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your radio doesn\'t have their key yet.'**
+  String get whyKeyUnknown;
+
+  /// No description provided for @whyTipKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait until their radio shows up in Nodes again so your radio learns their key, then send again.'**
+  String get whyTipKey;
+
+  /// No description provided for @whyTipTheirKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Their radio doesn\'t know yours yet. Send them a channel message so your radio is heard, then try again.'**
+  String get whyTipTheirKey;
+
+  /// No description provided for @whyTipAway.
+  ///
+  /// In en, this message translates to:
+  /// **'They haven\'t been heard lately. Their radio may be off or out of range; try again later.'**
+  String get whyTipAway;
+
+  /// No description provided for @whyTipFar.
+  ///
+  /// In en, this message translates to:
+  /// **'They are several relays away. Move higher or closer to a repeater.'**
+  String get whyTipFar;
+
+  /// No description provided for @whyTipWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Their signal is weak. Move higher, go outside, or point the antenna straight up.'**
+  String get whyTipWeak;
+
+  /// No description provided for @whyTipWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Your radio hit its sending limit. Wait a few minutes, then send again.'**
+  String get whyTipWait;
+
+  /// No description provided for @whyTipDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect the radio. If a receipt turns up, the message changes to Delivered by itself.'**
+  String get whyTipDisconnected;
+
+  /// No description provided for @whyTipRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it again. Mesh messages sometimes collide with other traffic.'**
+  String get whyTipRetry;
+
+  /// No description provided for @whyLastHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Last heard {ago}.'**
+  String whyLastHeard(String ago);
+
+  /// No description provided for @whyHops.
+  ///
+  /// In en, this message translates to:
+  /// **'{hops} relays away.'**
+  String whyHops(int hops);
+
+  /// No description provided for @whySnr.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal to noise {snr} dB.'**
+  String whySnr(String snr);
+
   /// No description provided for @deliveryDelivered.
   ///
   /// In en, this message translates to:
@@ -1650,6 +1776,24 @@ abstract class AppLocalizations {
   /// **'Port'**
   String get nodesPort;
 
+  /// No description provided for @nodesLinkTcp.
+  ///
+  /// In en, this message translates to:
+  /// **'TCP'**
+  String get nodesLinkTcp;
+
+  /// No description provided for @nodesLinkWebSocket.
+  ///
+  /// In en, this message translates to:
+  /// **'WebSocket'**
+  String get nodesLinkWebSocket;
+
+  /// No description provided for @nodesWebSocketHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware 2.8.3 or newer on ESP32 radios and Linux nodes. Usually port 80.'**
+  String get nodesWebSocketHelp;
+
   /// No description provided for @nodesPortHelp.
   ///
   /// In en, this message translates to:
@@ -2183,6 +2327,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off: the widget shows only how many messages are unread. On: it also shows the sender and text, which anyone holding the phone can see.'**
   String get setWidgetSub;
+
+  /// No description provided for @setWidgetTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Track a node'**
+  String get setWidgetTrack;
+
+  /// No description provided for @setWidgetTrackSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Show one node\'s status at a glance on the widget.'**
+  String get setWidgetTrackSub;
+
+  /// No description provided for @setWidgetTrackNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No node selected'**
+  String get setWidgetTrackNone;
+
+  /// No description provided for @setWidgetTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track a node on the widget'**
+  String get setWidgetTrackTitle;
+
+  /// No description provided for @setWidgetTrackClear.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracking'**
+  String get setWidgetTrackClear;
 
   /// No description provided for @setDemoSub.
   ///
@@ -5820,6 +5994,72 @@ abstract class AppLocalizations {
   /// **'Create backup file'**
   String get pbCreate;
 
+  /// No description provided for @pbSaveToPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Save backup to phone'**
+  String get pbSaveToPhone;
+
+  /// No description provided for @pbShareBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Share backup file'**
+  String get pbShareBackup;
+
+  /// No description provided for @pbSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved. To move to a new phone, copy the file off this one too. Keep the password separately; it cannot be recovered.'**
+  String get pbSaved;
+
+  /// No description provided for @rbPasteFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the saved encrypted backup into the box first.'**
+  String get rbPasteFirst;
+
+  /// No description provided for @pbShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get pbShowPassword;
+
+  /// No description provided for @pbHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get pbHidePassword;
+
+  /// No description provided for @pbConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the password again (new backups only)'**
+  String get pbConfirmPassword;
+
+  /// No description provided for @pbMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords don\'t match. Type them again; the backup only opens with the exact password.'**
+  String get pbMismatch;
+
+  /// No description provided for @pbVerifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The new backup did not open with this password, so it was not saved. Try again.'**
+  String get pbVerifyFailed;
+
+  /// No description provided for @pbVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked: this file opens with your password.'**
+  String get pbVerified;
+
+  /// No description provided for @pbWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That password doesn\'t open this backup. Check capitals, spaces and look-alike characters (0 and O, 1 and l), then try again. The backup file is unchanged.'**
+  String get pbWrongPassword;
+
   /// No description provided for @pbRestore.
   ///
   /// In en, this message translates to:
@@ -9439,6 +9679,48 @@ abstract class AppLocalizations {
   /// **'Messages, last hour'**
   String get mhMsgsHour;
 
+  /// No description provided for @mhSentReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages that reached the mesh (24 h)'**
+  String get mhSentReached;
+
+  /// No description provided for @mhMessageHops.
+  ///
+  /// In en, this message translates to:
+  /// **'How far messages travel (24 h)'**
+  String get mhMessageHops;
+
+  /// No description provided for @mhMessageHopsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages you received, by how many relays they came through.'**
+  String get mhMessageHopsHelp;
+
+  /// No description provided for @mhViaInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get mhViaInternet;
+
+  /// No description provided for @mhOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String mhOfTotal(int count, int total);
+
+  /// No description provided for @mhBarNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {count} of {total} nodes'**
+  String mhBarNodes(String label, int count, int total);
+
+  /// No description provided for @mhBarMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {count} of {total} messages'**
+  String mhBarMessages(String label, int count, int total);
+
   /// No description provided for @mhMsgsDay.
   ///
   /// In en, this message translates to:
@@ -9727,11 +10009,59 @@ abstract class AppLocalizations {
   /// **'Tracing… up to 60 s'**
   String get trcRunning;
 
+  /// No description provided for @trcHistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Past traces'**
+  String get trcHistTitle;
+
+  /// No description provided for @trcHistClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get trcHistClear;
+
+  /// No description provided for @trcHistNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get trcHistNoAnswer;
+
+  /// No description provided for @trcHistChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'route changed'**
+  String get trcHistChanged;
+
+  /// No description provided for @trcHistAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered {answered} of {total} times.'**
+  String trcHistAnswered(int answered, int total);
+
+  /// No description provided for @trcHistSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String trcHistSeconds(String seconds);
+
   /// No description provided for @trcRun.
   ///
   /// In en, this message translates to:
   /// **'Run traceroute'**
   String get trcRun;
+
+  /// No description provided for @trcFindingBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding where the path stops…'**
+  String get trcFindingBreak;
+
+  /// No description provided for @trcPathStops.
+  ///
+  /// In en, this message translates to:
+  /// **'No reply from the node, so its last route was traced relay by relay. {hops, plural, =1{The last hop of {total} did not answer.} other{The last {hops} of {total} hops did not answer.}} Above is the part that still works.'**
+  String trcPathStops(int hops, int total);
 
   /// No description provided for @trcHelp.
   ///
@@ -13045,6 +13375,48 @@ abstract class AppLocalizations {
   /// **'Stop drive'**
   String get drvStop;
 
+  /// No description provided for @drvPausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive paused'**
+  String get drvPausedTitle;
+
+  /// No description provided for @drvPausedRadio.
+  ///
+  /// In en, this message translates to:
+  /// **'The radio disconnected. The drive carries on by itself when it reconnects.'**
+  String get drvPausedRadio;
+
+  /// No description provided for @drvPausedLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location stopped. Open the drive screen to carry on.'**
+  String get drvPausedLocation;
+
+  /// No description provided for @drvPausedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: {name}'**
+  String drvPausedName(String name);
+
+  /// No description provided for @drvPausedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is saved until the radio is back. The drive carries on by itself when this radio reconnects, or finish it now.'**
+  String get drvPausedBanner;
+
+  /// No description provided for @drvResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume drive'**
+  String get drvResume;
+
+  /// No description provided for @drvFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish drive'**
+  String get drvFinish;
+
   /// No description provided for @drvRecording.
   ///
   /// In en, this message translates to:
@@ -13158,6 +13530,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Never heard on a drive before: {node}'**
   String drvNewNodeEver(String node);
+
+  /// No description provided for @drvSettingsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Radio settings not recorded'**
+  String get drvSettingsUnknown;
+
+  /// No description provided for @drvSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'slot {slot}'**
+  String drvSlot(int slot);
+
+  /// No description provided for @drvSettingsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All settings'**
+  String get drvSettingsAll;
+
+  /// No description provided for @drvSettingsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Show drives recorded on'**
+  String get drvSettingsFilter;
+
+  /// No description provided for @drvDrivingView.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving view'**
+  String get drvDrivingView;
+
+  /// No description provided for @drvDrivingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No drive is running.'**
+  String get drvDrivingNone;
+
+  /// No description provided for @drvDrivingAwake.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen stays on while this view is open.'**
+  String get drvDrivingAwake;
+
+  /// No description provided for @drvStatTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get drvStatTime;
+
+  /// No description provided for @drvStatDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get drvStatDistance;
+
+  /// No description provided for @drvStatReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings'**
+  String get drvStatReadings;
+
+  /// No description provided for @drvStatNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes heard'**
+  String get drvStatNodes;
+
+  /// No description provided for @drvStatNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New nodes'**
+  String get drvStatNew;
+
+  /// No description provided for @drvStatBestSnr.
+  ///
+  /// In en, this message translates to:
+  /// **'Best SNR'**
+  String get drvStatBestSnr;
+
+  /// No description provided for @drvOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Square opacity'**
+  String get drvOpacity;
+
+  /// No description provided for @drvRecenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get drvRecenter;
+
+  /// No description provided for @drvSpotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test signal here'**
+  String get drvSpotTitle;
+
+  /// No description provided for @drvSpotSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends one small packet that can\'t be relayed to a node you pick and waits up to 30 s for its answer. A direct answer proves both radios reach each other from where you are. Works with or without a drive.'**
+  String get drvSpotSub;
+
+  /// No description provided for @drvSpotNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a radio to test the signal.'**
+  String get drvSpotNotConnected;
+
+  /// No description provided for @drvSpotNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No node heard directly in the last 2 hours.'**
+  String get drvSpotNone;
+
+  /// No description provided for @drvSpotTwoWay.
+  ///
+  /// In en, this message translates to:
+  /// **'{node} answered directly: two-way here.'**
+  String drvSpotTwoWay(String node);
+
+  /// No description provided for @drvSpotRelayed.
+  ///
+  /// In en, this message translates to:
+  /// **'{node} answered through another node.'**
+  String drvSpotRelayed(String node);
+
+  /// No description provided for @drvSpotNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer from {node}.'**
+  String drvSpotNoAnswer(String node);
+
+  /// No description provided for @drvAutoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a drive when the radio connects'**
+  String get drvAutoStart;
+
+  /// No description provided for @drvAutoStartSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. Needs location access. A drive already open carries on instead.'**
+  String get drvAutoStartSub;
 
   /// No description provided for @drvSaved.
   ///
@@ -13806,6 +14322,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'private channels only'**
   String get cpExactNeedsKey;
+
+  /// No description provided for @drvCovTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with the coverage map'**
+  String get drvCovTitle;
+
+  /// No description provided for @drvCovSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage sharing'**
+  String get drvCovSwitch;
+
+  /// No description provided for @drvCovSwitchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Nothing from your drives is sent.'**
+  String get drvCovSwitchOff;
+
+  /// No description provided for @drvCovSwitchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On. A drive is sent only when you press Upload.'**
+  String get drvCovSwitchOn;
+
+  /// No description provided for @drvCovConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on coverage sharing?'**
+  String get drvCovConsentTitle;
+
+  /// No description provided for @drvCovConsentSends.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent when you upload a drive: areas about 1 km across where your radio heard a node directly, the quarter hour it happened, the signal strength, and that node\'s number.'**
+  String get drvCovConsentSends;
+
+  /// No description provided for @drvCovConsentNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never sent: your route, exact positions, messages, or your radio\'s identity.'**
+  String get drvCovConsentNever;
+
+  /// No description provided for @drvCovConsentEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'The first and last {count} areas of every drive are left out, so where you start and stop stays off the map.'**
+  String drvCovConsentEnds(int count);
+
+  /// No description provided for @drvCovConsentPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'The map is public. You can erase everything you uploaded at any time.'**
+  String get drvCovConsentPublic;
+
+  /// No description provided for @drvCovTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get drvCovTurnOn;
+
+  /// No description provided for @drvCovNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get drvCovNotNow;
+
+  /// No description provided for @drvCovReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 area ready to send.} other{{count} areas ready to send.}}'**
+  String drvCovReady(int count);
+
+  /// No description provided for @drvCovNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to send from this drive. It may be too short, too old, or nothing was heard directly.'**
+  String get drvCovNothing;
+
+  /// No description provided for @drvCovLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out: {ends} readings at the start and end, {relayed} passed on by other nodes.'**
+  String drvCovLeftOut(int ends, int relayed);
+
+  /// No description provided for @drvCovUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage areas can\'t be worked out on this device.'**
+  String get drvCovUnavailable;
+
+  /// No description provided for @drvCovName.
+  ///
+  /// In en, this message translates to:
+  /// **'Mapper name (optional)'**
+  String get drvCovName;
+
+  /// No description provided for @drvCovNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to map members beside your uploads. Leave empty to stay unnamed.'**
+  String get drvCovNameHelp;
+
+  /// No description provided for @drvCovUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload this drive'**
+  String get drvCovUpload;
+
+  /// No description provided for @drvCovUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Uploaded. The map stored 1 reading.} other{Uploaded. The map stored {count} readings.}}'**
+  String drvCovUploaded(int count);
+
+  /// No description provided for @drvCovSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Last uploaded {date}'**
+  String drvCovSent(String date);
+
+  /// No description provided for @drvCovOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the map. Check your internet connection and try again.'**
+  String get drvCovOffline;
+
+  /// No description provided for @drvCovRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The map didn\'t accept the upload. Try again later.'**
+  String get drvCovRefused;
+
+  /// No description provided for @drvCovCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy map address'**
+  String get drvCovCopyLink;
+
+  /// No description provided for @drvCovLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Map address copied'**
+  String get drvCovLinkCopied;
+
+  /// No description provided for @drvCovErase.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase my uploads'**
+  String get drvCovErase;
+
+  /// No description provided for @drvCovEraseQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase everything you uploaded?'**
+  String get drvCovEraseQ;
+
+  /// No description provided for @drvCovEraseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes every reading this phone sent to the coverage map. It can\'t be undone.'**
+  String get drvCovEraseBody;
+
+  /// No description provided for @drvCovErased.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing of yours was on the map.} =1{Erased 1 reading from the map.} other{Erased {count} readings from the map.}}'**
+  String drvCovErased(int count);
+
+  /// No description provided for @drvCovEraseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t erase. Check your internet connection and try again.'**
+  String get drvCovEraseFailed;
+
+  /// No description provided for @drvCovSwitchOnAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'On. Every drive is sent when it ends.'**
+  String get drvCovSwitchOnAuto;
+
+  /// No description provided for @drvCovAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Always upload when a drive ends'**
+  String get drvCovAuto;
+
+  /// No description provided for @drvCovAutoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'No question after each drive. The start and end are still left out.'**
+  String get drvCovAutoSub;
+
+  /// No description provided for @drvCovUploadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Upload 1 unsent drive} other{Upload {count} unsent drives}}'**
+  String drvCovUploadAll(int count);
+
+  /// No description provided for @drvCovAllUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. Drives uploaded: {drives}. Readings stored: {count}.'**
+  String drvCovAllUploaded(int drives, int count);
+
+  /// No description provided for @drvCovAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload this drive to the coverage map?'**
+  String get drvCovAskTitle;
+
+  /// No description provided for @drvCovAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The start and end of the drive are left out.'**
+  String get drvCovAskBody;
+
+  /// No description provided for @drvCovAskUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get drvCovAskUpload;
+
+  /// No description provided for @pdCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage sharing'**
+  String get pdCoverage;
+
+  /// No description provided for @pdCoverageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'When you upload a drive, areas about 1 km across where the mesh was heard go to the NOTORYX coverage map. Your route and exact positions are never sent. Switch it on the Drive screen.'**
+  String get pdCoverageSub;
 }
 
 class _AppLocalizationsDelegate

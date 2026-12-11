@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -429,6 +428,86 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deliverySent => 'Gesendet';
+
+  @override
+  String get deliveryHeardByMesh => 'Vom Mesh gehört';
+
+  @override
+  String get deliveryWhyNoRelay =>
+      'Kein anderes Funkgerät hat sie weitergesendet. Vielleicht ist niemand in Reichweite: geh höher oder näher an einen Repeater und sende erneut.';
+
+  @override
+  String get deliveryAskingForKey =>
+      'Schlüssel angefragt. Wird gleich erneut gesendet.';
+
+  @override
+  String get deliveryWhyDisconnected =>
+      'Nicht bestätigt: Das Funkgerät wurde getrennt, bevor eine Empfangsbestätigung kam. Sie ist vielleicht trotzdem angekommen.';
+
+  @override
+  String get whyTitle => 'Warum kam sie nicht an?';
+
+  @override
+  String get whyTryThis => 'Versuch das';
+
+  @override
+  String get whyNeverHeard => 'Dein Funkgerät hat sie noch nie gehört.';
+
+  @override
+  String get whyDirect => 'Direkt gehört, ohne Weiterleitung.';
+
+  @override
+  String get whyKeyKnown => 'Dein Funkgerät hat ihren Schlüssel.';
+
+  @override
+  String get whyKeyUnknown => 'Dein Funkgerät hat ihren Schlüssel noch nicht.';
+
+  @override
+  String get whyTipKey =>
+      'Warte, bis ihr Funkgerät wieder unter Knoten erscheint, damit dein Funkgerät den Schlüssel lernt, und sende dann erneut.';
+
+  @override
+  String get whyTipTheirKey =>
+      'Ihr Funkgerät kennt deins noch nicht. Schick eine Kanalnachricht, damit dein Funkgerät gehört wird, und versuch es erneut.';
+
+  @override
+  String get whyTipAway =>
+      'Sie wurden länger nicht gehört. Ihr Funkgerät ist vielleicht aus oder außer Reichweite; versuch es später.';
+
+  @override
+  String get whyTipFar =>
+      'Sie sind mehrere Weiterleitungen entfernt. Geh höher oder näher an einen Repeater.';
+
+  @override
+  String get whyTipWeak =>
+      'Ihr Signal ist schwach. Geh höher, nach draußen oder richte die Antenne senkrecht aus.';
+
+  @override
+  String get whyTipWait =>
+      'Dein Funkgerät hat sein Sendelimit erreicht. Warte ein paar Minuten und sende dann erneut.';
+
+  @override
+  String get whyTipDisconnected =>
+      'Verbinde das Funkgerät erneut. Kommt eine Bestätigung, wechselt die Nachricht von selbst auf Zugestellt.';
+
+  @override
+  String get whyTipRetry =>
+      'Sende sie erneut. Mesh-Nachrichten stoßen manchmal mit anderem Verkehr zusammen.';
+
+  @override
+  String whyLastHeard(String ago) {
+    return 'Zuletzt gehört $ago.';
+  }
+
+  @override
+  String whyHops(int hops) {
+    return '$hops Weiterleitungen entfernt.';
+  }
+
+  @override
+  String whySnr(String snr) {
+    return 'Signal-Rausch-Abstand $snr dB.';
+  }
 
   @override
   String get deliveryDelivered => 'Zugestellt';
@@ -984,6 +1063,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nodesPort => 'Port';
 
   @override
+  String get nodesLinkTcp => 'TCP';
+
+  @override
+  String get nodesLinkWebSocket => 'WebSocket';
+
+  @override
+  String get nodesWebSocketHelp =>
+      'Firmware 2.8.3 oder neuer auf ESP32-Funkgeräten und Linux-Knoten. Meist Port 80.';
+
+  @override
   String get nodesPortHelp => 'Meshtastic verwendet 4403';
 
   @override
@@ -1287,6 +1376,22 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get setWidgetSub =>
       'Aus: Das Widget zeigt nur, wie viele Nachrichten ungelesen sind. An: Es zeigt auch Absender und Text, die jeder sehen kann, der das Telefon in der Hand hält.';
+
+  @override
+  String get setWidgetTrack => 'Knoten verfolgen';
+
+  @override
+  String get setWidgetTrackSub =>
+      'Den Status eines Knotens auf einen Blick im Widget anzeigen.';
+
+  @override
+  String get setWidgetTrackNone => 'Kein Knoten ausgewählt';
+
+  @override
+  String get setWidgetTrackTitle => 'Knoten im Widget verfolgen';
+
+  @override
+  String get setWidgetTrackClear => 'Keine Verfolgung';
 
   @override
   String get setDemoSub =>
@@ -3535,6 +3640,46 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pbCreate => 'Sicherungsdatei erstellen';
 
   @override
+  String get pbSaveToPhone => 'Sicherung auf dem Telefon speichern';
+
+  @override
+  String get pbShareBackup => 'Sicherungsdatei teilen';
+
+  @override
+  String get pbSaved =>
+      'Sicherung gespeichert. Für ein neues Telefon kopieren Sie die Datei auch von diesem herunter. Bewahren Sie das Passwort getrennt auf; es kann nicht wiederhergestellt werden.';
+
+  @override
+  String get rbPasteFirst =>
+      'Fügen Sie zuerst die gespeicherte verschlüsselte Sicherung in das Feld ein.';
+
+  @override
+  String get pbShowPassword => 'Passwort anzeigen';
+
+  @override
+  String get pbHidePassword => 'Passwort verbergen';
+
+  @override
+  String get pbConfirmPassword =>
+      'Passwort wiederholen (nur für neue Sicherungen)';
+
+  @override
+  String get pbMismatch =>
+      'Die beiden Passwörter stimmen nicht überein. Geben Sie sie erneut ein; die Sicherung öffnet sich nur mit genau diesem Passwort.';
+
+  @override
+  String get pbVerifyFailed =>
+      'Die neue Sicherung ließ sich mit diesem Passwort nicht öffnen und wurde nicht gespeichert. Versuchen Sie es erneut.';
+
+  @override
+  String get pbVerified =>
+      'Geprüft: Diese Datei öffnet sich mit Ihrem Passwort.';
+
+  @override
+  String get pbWrongPassword =>
+      'Dieses Passwort öffnet die Sicherung nicht. Prüfen Sie Groß- und Kleinschreibung, Leerzeichen und ähnliche Zeichen (0 und O, 1 und l) und versuchen Sie es erneut. Die Sicherungsdatei bleibt unverändert.';
+
+  @override
   String get pbRestore => 'Aus Datei wiederherstellen';
 
   @override
@@ -5767,6 +5912,35 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mhMsgsHour => 'Nachrichten, letzte Stunde';
 
   @override
+  String get mhSentReached =>
+      'Deine Nachrichten, die das Mesh erreicht haben (24 h)';
+
+  @override
+  String get mhMessageHops => 'Wie weit Nachrichten reisen (24 h)';
+
+  @override
+  String get mhMessageHopsHelp =>
+      'Empfangene Nachrichten, nach Anzahl der Weiterleitungen.';
+
+  @override
+  String get mhViaInternet => 'Internet';
+
+  @override
+  String mhOfTotal(int count, int total) {
+    return '$count von $total';
+  }
+
+  @override
+  String mhBarNodes(String label, int count, int total) {
+    return '$label: $count von $total Knoten';
+  }
+
+  @override
+  String mhBarMessages(String label, int count, int total) {
+    return '$label: $count von $total Nachrichten';
+  }
+
+  @override
   String get mhMsgsDay => 'Nachrichten, letzter Tag';
 
   @override
@@ -5941,7 +6115,43 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trcRunning => 'Verfolge… bis zu 60 s';
 
   @override
+  String get trcHistTitle => 'Frühere Traces';
+
+  @override
+  String get trcHistClear => 'Löschen';
+
+  @override
+  String get trcHistNoAnswer => 'Keine Antwort';
+
+  @override
+  String get trcHistChanged => 'Route geändert';
+
+  @override
+  String trcHistAnswered(int answered, int total) {
+    return '$answered von $total Mal beantwortet.';
+  }
+
+  @override
+  String trcHistSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
   String get trcRun => 'Route verfolgen';
+
+  @override
+  String get trcFindingBreak => 'Suche, wo der Pfad endet…';
+
+  @override
+  String trcPathStops(int hops, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hops,
+      locale: localeName,
+      other: 'Die letzten $hops von $total Sprüngen haben nicht geantwortet.',
+      one: 'Der letzte von $total Sprüngen hat nicht geantwortet.',
+    );
+    return 'Keine Antwort vom Knoten, daher wurde die letzte Route Relais für Relais verfolgt. $_temp0 Oben steht der Teil, der noch funktioniert.';
+  }
 
   @override
   String get trcHelp =>
@@ -6363,7 +6573,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           '$count weitere Geräte in der Nähe sind keine Meshtastic-Funkgeräte und werden daher ausgeblendet.',
-      one: '1 weiteres Gerät in der Nähe ist kein Meshtastic-Funkgerät und wird daher ausgeblendet.',
+      one:
+          '1 weiteres Gerät in der Nähe ist kein Meshtastic-Funkgerät und wird daher ausgeblendet.',
     );
     return '$_temp0';
   }
@@ -8041,6 +8252,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String get drvStop => 'Fahrt beenden';
 
   @override
+  String get drvPausedTitle => 'Fahrt pausiert';
+
+  @override
+  String get drvPausedRadio =>
+      'Das Funkgerät wurde getrennt. Die Fahrt geht von selbst weiter, sobald es wieder verbunden ist.';
+
+  @override
+  String get drvPausedLocation =>
+      'Der Standort wurde beendet. Öffne die Fahrtansicht, um weiterzumachen.';
+
+  @override
+  String drvPausedName(String name) {
+    return 'Pausiert: $name';
+  }
+
+  @override
+  String get drvPausedBanner =>
+      'Bis das Funkgerät zurück ist, wird nichts gespeichert. Die Fahrt geht von selbst weiter, sobald dieses Funkgerät wieder verbunden ist, oder beende sie jetzt.';
+
+  @override
+  String get drvResume => 'Fahrt fortsetzen';
+
+  @override
+  String get drvFinish => 'Fahrt beenden';
+
+  @override
   String get drvRecording => 'Aufnahme läuft';
 
   @override
@@ -8113,6 +8350,91 @@ class AppLocalizationsDe extends AppLocalizations {
   String drvNewNodeEver(String node) {
     return 'Noch nie auf einer Fahrt gehört: $node';
   }
+
+  @override
+  String get drvSettingsUnknown => 'Funkeinstellungen nicht gespeichert';
+
+  @override
+  String drvSlot(int slot) {
+    return 'Slot $slot';
+  }
+
+  @override
+  String get drvSettingsAll => 'Alle Einstellungen';
+
+  @override
+  String get drvSettingsFilter => 'Fahrten anzeigen, aufgezeichnet mit';
+
+  @override
+  String get drvDrivingView => 'Fahransicht';
+
+  @override
+  String get drvDrivingNone => 'Keine Fahrt läuft.';
+
+  @override
+  String get drvDrivingAwake =>
+      'Der Bildschirm bleibt an, solange diese Ansicht offen ist.';
+
+  @override
+  String get drvStatTime => 'Zeit';
+
+  @override
+  String get drvStatDistance => 'Strecke';
+
+  @override
+  String get drvStatReadings => 'Messungen';
+
+  @override
+  String get drvStatNodes => 'Gehörte Knoten';
+
+  @override
+  String get drvStatNew => 'Neue Knoten';
+
+  @override
+  String get drvStatBestSnr => 'Bester SNR';
+
+  @override
+  String get drvOpacity => 'Deckkraft der Quadrate';
+
+  @override
+  String get drvRecenter => 'Zentrieren';
+
+  @override
+  String get drvSpotTitle => 'Signal hier testen';
+
+  @override
+  String get drvSpotSub =>
+      'Sendet ein kleines Paket, das nicht weitergeleitet werden kann, an einen gewählten Knoten und wartet bis zu 30 s auf die Antwort. Eine direkte Antwort zeigt, dass beide Funkgeräte einander von hier aus erreichen. Mit oder ohne Fahrt.';
+
+  @override
+  String get drvSpotNotConnected =>
+      'Mit einem Funkgerät verbinden, um das Signal zu testen.';
+
+  @override
+  String get drvSpotNone =>
+      'In den letzten 2 Stunden kein Knoten direkt gehört.';
+
+  @override
+  String drvSpotTwoWay(String node) {
+    return '$node hat direkt geantwortet: hier in beide Richtungen.';
+  }
+
+  @override
+  String drvSpotRelayed(String node) {
+    return '$node hat über einen anderen Knoten geantwortet.';
+  }
+
+  @override
+  String drvSpotNoAnswer(String node) {
+    return 'Keine Antwort von $node.';
+  }
+
+  @override
+  String get drvAutoStart => 'Fahrt starten, wenn das Funkgerät verbindet';
+
+  @override
+  String get drvAutoStartSub =>
+      'Standardmäßig aus. Braucht Standortzugriff. Eine offene Fahrt wird stattdessen fortgesetzt.';
 
   @override
   String get drvSaved => 'Gespeicherte Fahrten';
@@ -8524,4 +8846,176 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cpExactNeedsKey => 'nur private Kanäle';
+
+  @override
+  String get drvCovTitle => 'Mit der Abdeckungskarte teilen';
+
+  @override
+  String get drvCovSwitch => 'Abdeckung teilen';
+
+  @override
+  String get drvCovSwitchOff => 'Aus. Von deinen Fahrten wird nichts gesendet.';
+
+  @override
+  String get drvCovSwitchOn =>
+      'An. Eine Fahrt wird nur gesendet, wenn du auf Hochladen tippst.';
+
+  @override
+  String get drvCovConsentTitle => 'Abdeckung teilen einschalten?';
+
+  @override
+  String get drvCovConsentSends =>
+      'Beim Hochladen einer Fahrt gesendet: Gebiete von etwa 1 km Breite, in denen dein Funkgerät einen Knoten direkt gehört hat, die Viertelstunde, die Signalstärke und die Nummer dieses Knotens.';
+
+  @override
+  String get drvCovConsentNever =>
+      'Nie gesendet: deine Route, genaue Positionen, Nachrichten oder die Identität deines Funkgeräts.';
+
+  @override
+  String drvCovConsentEnds(int count) {
+    return 'Die ersten und letzten $count Gebiete jeder Fahrt werden weggelassen, damit Start und Ziel nicht auf der Karte erscheinen.';
+  }
+
+  @override
+  String get drvCovConsentPublic =>
+      'Die Karte ist öffentlich. Du kannst alles, was du hochgeladen hast, jederzeit löschen.';
+
+  @override
+  String get drvCovTurnOn => 'Einschalten';
+
+  @override
+  String get drvCovNotNow => 'Nicht jetzt';
+
+  @override
+  String drvCovReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gebiete bereit zum Senden.',
+      one: '1 Gebiet bereit zum Senden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drvCovNothing =>
+      'Von dieser Fahrt gibt es nichts zu senden. Sie ist vielleicht zu kurz, zu alt, oder es wurde nichts direkt gehört.';
+
+  @override
+  String drvCovLeftOut(int ends, int relayed) {
+    return 'Weggelassen: $ends Werte am Anfang und Ende, $relayed von anderen Knoten weitergeleitet.';
+  }
+
+  @override
+  String get drvCovUnavailable =>
+      'Die Abdeckungsgebiete können auf diesem Gerät nicht berechnet werden.';
+
+  @override
+  String get drvCovName => 'Kartierername (optional)';
+
+  @override
+  String get drvCovNameHelp =>
+      'Wird Kartenmitgliedern neben deinen Uploads angezeigt. Leer lassen, um ohne Namen zu bleiben.';
+
+  @override
+  String get drvCovUpload => 'Diese Fahrt hochladen';
+
+  @override
+  String drvCovUploaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hochgeladen. Die Karte hat $count Werte gespeichert.',
+      one: 'Hochgeladen. Die Karte hat 1 Wert gespeichert.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String drvCovSent(String date) {
+    return 'Zuletzt hochgeladen: $date';
+  }
+
+  @override
+  String get drvCovOffline =>
+      'Die Karte war nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.';
+
+  @override
+  String get drvCovRefused =>
+      'Die Karte hat den Upload nicht angenommen. Versuche es später erneut.';
+
+  @override
+  String get drvCovCopyLink => 'Kartenadresse kopieren';
+
+  @override
+  String get drvCovLinkCopied => 'Kartenadresse kopiert';
+
+  @override
+  String get drvCovErase => 'Meine Uploads löschen';
+
+  @override
+  String get drvCovEraseQ => 'Alles löschen, was du hochgeladen hast?';
+
+  @override
+  String get drvCovEraseBody =>
+      'Das entfernt alle Werte, die dieses Telefon an die Abdeckungskarte gesendet hat. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String drvCovErased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte von der Karte gelöscht.',
+      one: '1 Wert von der Karte gelöscht.',
+      zero: 'Von dir war nichts auf der Karte.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drvCovEraseFailed =>
+      'Löschen fehlgeschlagen. Prüfe deine Internetverbindung und versuche es erneut.';
+
+  @override
+  String get drvCovSwitchOnAuto =>
+      'An. Jede Fahrt wird gesendet, sobald sie endet.';
+
+  @override
+  String get drvCovAuto => 'Immer hochladen, wenn eine Fahrt endet';
+
+  @override
+  String get drvCovAutoSub =>
+      'Keine Frage nach jeder Fahrt. Anfang und Ende bleiben weiterhin weg.';
+
+  @override
+  String drvCovUploadAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ungesendete Fahrten hochladen',
+      one: '1 ungesendete Fahrt hochladen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String drvCovAllUploaded(int drives, int count) {
+    return 'Fertig. Hochgeladene Fahrten: $drives. Gespeicherte Messwerte: $count.';
+  }
+
+  @override
+  String get drvCovAskTitle => 'Diese Fahrt auf die Abdeckungskarte hochladen?';
+
+  @override
+  String get drvCovAskBody => 'Anfang und Ende der Fahrt bleiben weg.';
+
+  @override
+  String get drvCovAskUpload => 'Hochladen';
+
+  @override
+  String get pdCoverage => 'Abdeckung teilen';
+
+  @override
+  String get pdCoverageSub =>
+      'Wenn du eine Fahrt hochlädst, gehen Gebiete von etwa 1 km Breite, in denen das Mesh gehört wurde, an die NOTORYX-Abdeckungskarte. Deine Route und genaue Positionen werden nie gesendet. Einschalten auf dem Bildschirm Fahrt.';
 }
