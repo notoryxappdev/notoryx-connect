@@ -193,6 +193,10 @@ class MeshtasticAdminSession {
   Future<void> setChannel(Channel channel) =>
       _write(AdminMessage(setChannel: channel), 'channel ${channel.index}');
 
+  /// One step of a key check with another node (start, number, confirm).
+  Future<void> keyVerification(KeyVerificationAdmin step) =>
+      _write(AdminMessage(keyVerification: step), 'key verification');
+
   /// Groups several writes so the radio saves and reboots once at the end.
   Future<void> editTransaction(Future<void> Function() edits) async {
     await _write(AdminMessage(beginEditSettings: true), 'begin edit');

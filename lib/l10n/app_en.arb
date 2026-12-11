@@ -1667,6 +1667,65 @@
       }
     }
   },
+  "kvTitle": "Key check with {name}",
+  "@kvTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kvThem": "them",
+  "kvWaiting": "Waiting for their radio. They need their phone connected to their radio to answer.",
+  "kvTellNumber": "Tell {name} this number so they can type it on their phone.",
+  "@kvTellNumber": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kvNotOverMesh": "Say it in person, by phone call or by text. Not over the mesh.",
+  "kvAskNumber": "{name} sees a 6 digit number on their phone. Ask them for it and type it here.",
+  "@kvAskNumber": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kvNumberLabel": "Their number",
+  "kvNumberHelp": "Type the 6 digit number they read out.",
+  "kvSend": "Send",
+  "kvSendFailed": "Couldn't send that to your radio. Check it's still connected and try again.",
+  "kvCompareTitle": "Do the codes match?",
+  "kvCompare": "Check that {name}'s phone shows this same code.",
+  "@kvCompare": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kvDiffer": "They don't match",
+  "kvMatch": "They match",
+  "kvVerifiedTitle": "Key verified",
+  "kvVerified": "{name}'s key is verified. Your private messages go to them and no one else.",
+  "@kvVerified": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kvNotVerifiedTitle": "Key not verified",
+  "kvNotVerified": "The check stopped. Messages still work, but you can't be sure who has this key.",
+  "kvNoAnswer": "Their radio didn't answer. Check they're in range with their phone connected, then try again.",
+  "kvOk": "OK",
+  "kvStart": "Check key with them",
+  "kvStartHelp": "You both need your phones. Takes about a minute.",
+  "kvBadge": "Key checked with its owner",
+  "kvStartFailed": "Couldn't start the check. Connect to your radio and try again.",
   "ndSecurityKey": "Security key",
   "ndKeyNotShared": "Not shared yet. Nodes on firmware 2.5 or newer share a key for private direct messages.",
   "ndSafetyCode": "Safety code {code}\nCompare this with the owner's radio to be sure it's them.",

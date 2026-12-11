@@ -13,6 +13,7 @@ import 'services/bastion_node_vault.dart';
 import 'services/meshtastic_node_database.dart';
 import 'services/meshtastic_radio_coordinator.dart';
 import 'services/bastion_node_keys.dart';
+import 'services/bastion_key_verification.dart';
 import 'link_planner_page.dart';
 import 'node_avatar.dart';
 import 'node_compass_page.dart';
@@ -408,7 +409,7 @@ class _NodeDetailPageState extends State<NodeDetailPage> {
               metrics: _radio.telemetryMetricsOf(widget.nodeNum),
               series: (metric) => _radio.telemetrySeries(widget.nodeNum, metric),
             ),
-            if (!isSelf) _KeyCard(radio: _radio, nodeNum: widget.nodeNum),
+            if (!isSelf) _KeyCard(radio: _radio, nodeNum: widget.nodeNum, radioVerified: node?.keyVerified ?? false),
             _NeighborCard(radio: _radio, nodeNum: widget.nodeNum),
             const SizedBox(height: 8),
             Card(
@@ -651,9 +652,22 @@ class _NeighborCard extends StatelessWidget {
 /// The node's security key as a short code, with a warning and a way to
 /// accept it when the key has changed.
 class _KeyCard extends StatelessWidget {
-  const _KeyCard({required this.radio, required this.nodeNum});
+  const _KeyCard({required this.radio, required this.nodeNum, required this.radioVerified});
   final MeshtasticRadioCoordinator radio;
   final int nodeNum;
+
+  /// The radio's record says this key was checked with its owner.
+  final bool radioVerified;
+
+  Future<void> _check(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = AppLocalizations.of(context).kvStartFailed;
+    try {
+      await radio.keyVerification.start(nodeNum);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
 
   Future<void> _trust(BuildContext context, String name) async {
     final l = AppLocalizations.of(context);
@@ -686,15 +700,42 @@ class _KeyCard extends StatelessWidget {
         action: OutlinedButton(onPressed: () => _trust(context, name), child: Text(l.ndTrust)),
       );
     }
-    return Card(child: ListTile(
-      leading: const Icon(Icons.key_outlined),
-      title: Text(l.ndSecurityKey),
-      subtitle: Text(known == null
-          ? l.ndKeyNotShared
-          : l.ndSafetyCode(BastionNodeKeys.safetyCode(known)),
-          style: type.bodyMedium),
-      isThreeLine: known != null,
-    ));
+    return ListenableBuilder(
+      listenable: radio.keyVerification,
+      builder: (context, _) {
+        final verified = radioVerified || radio.keyVerification.verified(nodeNum);
+        final busy = radio.keyVerification.step is! KeyCheckIdle;
+        return Card(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ListTile(
+            leading: Icon(verified ? Icons.verified_user_outlined : Icons.key_outlined),
+            title: Text(l.ndSecurityKey),
+            subtitle: Text(known == null
+                ? l.ndKeyNotShared
+                : [
+                    if (verified) l.kvBadge,
+                    l.ndSafetyCode(BastionNodeKeys.safetyCode(known)),
+                  ].join('\n'),
+                style: type.bodyMedium),
+            isThreeLine: known != null,
+          ),
+          if (known != null && !verified)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(NxSpace.md, 0, NxSpace.md, NxSpace.sm),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                OutlinedButton.icon(
+                  key: const Key('key-check-start'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(44, 44)),
+                  onPressed: radio.isReady && !busy ? () => _check(context) : null,
+                  icon: const Icon(Icons.verified_user_outlined),
+                  label: Text(l.kvStart),
+                ),
+                const SizedBox(height: NxSpace.xxs),
+                Text(l.kvStartHelp, style: type.bodySmall),
+              ]),
+            ),
+        ]));
+      },
+    );
   }
 }
 

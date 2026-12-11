@@ -28,6 +28,7 @@ class MeshtasticNode {
     this.batteryLevel,
     this.publicKey,
     this.viaMqtt = false,
+    this.keyVerified = false,
   });
 
   final int num;
@@ -71,6 +72,10 @@ class MeshtasticNode {
   /// Whether the node was last heard over MQTT rather than radio.
   final bool viaMqtt;
 
+  /// Whether this node's key was checked by hand with its owner (the
+  /// radio's record of a finished key verification).
+  final bool keyVerified;
+
   /// Why there is no SNR to show, or null when there is one. Relayed and
   /// MQTT packets carry no signal reading for the node itself, so the app
   /// says so instead of showing 0 dB.
@@ -100,6 +105,7 @@ class MeshtasticNode {
     hopsAway: hopsAway,
     publicKey: publicKey,
     viaMqtt: viaMqtt,
+    keyVerified: keyVerified,
   );
 
   /// The name to show: your local name for the node when you gave it one,
@@ -125,6 +131,7 @@ class MeshtasticNode {
     double? snr,
     Uint8List? publicKey,
     bool? viaMqtt,
+    bool? keyVerified,
   }) => MeshtasticNode(
     num: num,
     id: id ?? this.id,
@@ -142,6 +149,7 @@ class MeshtasticNode {
     batteryLevel: batteryLevel,
     publicKey: publicKey ?? this.publicKey,
     viaMqtt: viaMqtt ?? this.viaMqtt,
+    keyVerified: keyVerified ?? this.keyVerified,
   );
 }
 
@@ -327,6 +335,7 @@ abstract final class MeshtasticNodeInfoCodec {
           : null,
       hopsAway: info.hasHopsAway() ? info.hopsAway : null,
       viaMqtt: info.viaMqtt,
+      keyVerified: info.isKeyManuallyVerified,
       batteryLevel:
           includeCachedBattery &&
               info.hasDeviceMetrics() &&

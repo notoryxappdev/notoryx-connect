@@ -68,6 +68,7 @@ import 'services/meshtastic_ble_discovery.dart';
 import 'services/meshtastic_connection_controller.dart';
 import 'services/bastion_chat_store.dart';
 import 'services/bastion_demo_radio.dart';
+import 'key_check_prompt.dart';
 import 'services/bastion_field_alerts.dart';
 import 'services/bastion_home_widget.dart';
 import 'services/bastion_firmware.dart';
@@ -464,7 +465,9 @@ class _BastionShellState extends State<BastionShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = PrimaryScrollController.none(
+    final pages = KeyCheckPrompt(
+      radio: radio,
+      child: PrimaryScrollController.none(
       child: IndexedStack(
         key: ValueKey(_inDemo),
         index: tab.destination,
@@ -504,7 +507,7 @@ class _BastionShellState extends State<BastionShell> {
           ),
         ],
       ),
-    );
+    ));
     final wide = MediaQuery.sizeOf(context).width >= railBreakpoint;
     final scheme = Theme.of(context).colorScheme;
     // The glow sits behind the whole main screen; the bar and cards are

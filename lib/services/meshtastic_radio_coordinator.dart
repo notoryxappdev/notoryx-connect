@@ -12,13 +12,14 @@ import '../generated/meshtastic/config.pb.dart';
 import '../generated/meshtastic/mesh.pb.dart'
     as pb
     show Data, FromRadio, MeshPacket, Position, ToRadio, DeviceMetadata, HardwareModel;
-import '../generated/meshtastic/mesh.pb.dart' show User;
+import '../generated/meshtastic/mesh.pb.dart' show ClientNotification, User;
 import '../generated/meshtastic/mesh_beacon.pb.dart';
 import '../generated/meshtastic/module_config.pb.dart';
 import '../generated/meshtastic/portnums.pbenum.dart';
 import '../generated/meshtastic/telemetry.pb.dart';
 import 'bastion_inbound_traces.dart';
 import 'bastion_trace_history.dart';
+import 'bastion_key_verification.dart';
 import 'bastion_local_names.dart';
 import 'bastion_identity_key.dart';
 import 'bastion_admin_packet_codec.dart';
@@ -516,6 +517,11 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
   bool _waitingForBluetooth = false;
   final BastionWaypointStore _waypoints = BastionWaypointStore();
   final BastionBeaconLog _beacons = BastionBeaconLog();
+
+  /// Checks another node's key with its owner, step by step.
+  late final BastionKeyVerification keyVerification = BastionKeyVerification(
+    send: (step) => _requireAdmin().keyVerification(step),
+  );
 
   /// Trip contacts, check-ins, SOS, reminders and overdue alerts.
   late final BastionTripController trip = BastionTripController(
@@ -1537,6 +1543,11 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
         final envelope = MeshtasticPhoneApiCodec.decodeFromRadio(bytes);
         if (envelope.kind == FromRadioPayloadKind.clientNotification &&
             envelope.payload != null) {
+          try {
+            keyVerification.handle(ClientNotification.fromBuffer(envelope.payload!));
+          } on InvalidProtocolBufferException {
+            // RadioNotice ignores it too.
+          }
           final notice = RadioNotice.fromPayload(
             envelope.payload!,
             DateTime.now(),
@@ -2747,6 +2758,7 @@ class MeshtasticRadioCoordinator extends ChangeNotifier
     unawaited(_journal.flush());
     unawaited(_telemetryHistory.flush());
     await _pauseDrive(BastionText.l.drvPausedRadio);
+    keyVerification.linkClosed();
     final messaging = _messaging;
     if (messaging != null) {
       messaging.markUnconfirmed();
